@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Reisplanner Mobiel v7.6.0 Pro</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-light: #e0eef9;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --warn: #b45309;
+      --warn-light: #fef3c7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      color-scheme: light;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(78px + var(--safe-bottom));
+    }
+
+    a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    a:active { opacity: 0.7; }
+
+    header.mob-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #0f4c81 0%, #1565a8 100%);
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { min-width: 0; flex: 1; }
+    .brand h1 { margin: 0; font-size: 1.05rem; line-height: 1.2; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.74rem; opacity: 0.88; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .status-pill.online { background: rgba(13, 148, 136, 0.28); border: 1px solid rgba(153, 246, 228, 0.55); color: #ccfbf1; }
+    .status-pill.offline { background: rgba(185, 28, 28, 0.36); border: 1px solid rgba(254, 202, 202, 0.65); color: #fee2e2; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .header-controls { display: flex; gap: 8px; margin-top: 9px; align-items: center; }
+    .mode-switch { display: inline-flex; background: rgba(255,255,255,0.16); padding: 3px; border-radius: 999px; flex: 1; }
+    .mode-btn {
+      flex: 1; border: none; background: transparent; color: #fff;
+      padding: 6px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; cursor: pointer;
+    }
+    .mode-btn.active { background: #fff; color: var(--primary); }
+
+    main.mob-main { padding: 12px 12px 18px; max-width: 680px; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--primary); }
+    .card h3 { margin: 0 0 6px; font-size: 0.9rem; color: var(--primary); }
+
+    .offline-banner {
+      display: none; background: var(--danger-light); color: var(--danger);
+      border: 1px solid #fecaca; border-radius: 10px; padding: 9px 12px;
+      font-size: 0.8rem; margin-bottom: 12px; font-weight: 600;
+    }
+    body.is-offline .offline-banner { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 0.72fr) minmax(0, 1.05fr) minmax(0, 1.55fr); gap: 9px; margin-bottom: 12px; align-items: stretch; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); min-width: 0; }
+    .kpi .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1rem; font-weight: 600; color: var(--primary); margin-top: 3px; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .kpi.kpi-tempo .value { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 500; font-size: 0.94rem; line-height: 1.35; letter-spacing: 0.005em; }
+
+    .info-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    .info-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-item strong { color: var(--primary); display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 2px; }
+
+    .day-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; scrollbar-width: none; }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-chip {
+      flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 0.8rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .day-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
+    .day-head { background: var(--primary-light); padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .day-head h3 { margin: 0; font-size: 1rem; color: var(--primary); }
+    .day-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 0.78rem; color: var(--text); }
+    .badge { background: var(--accent-light); color: #115e59; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+    .day-body { padding: 12px 14px; }
+    .day-summary { margin: 0 0 10px; font-size: 0.86rem; color: var(--text); }
+
+    .mini-map-wrap { background: #f0f6fb; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; margin-bottom: 12px; }
+    .mini-map-wrap svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 7px; border: 1px solid #dbeafe; }
+    .map-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.78rem; }
+
+    .stop-list { display: flex; flex-direction: column; gap: 8px; }
+    .stop-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .stop-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .stop-time { font-size: 0.76rem; font-weight: 800; color: var(--primary); background: var(--primary-light); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .stop-cost { font-size: 0.74rem; color: var(--muted); font-weight: 600; text-align: right; }
+    .stop-name { font-weight: 700; font-size: 0.9rem; margin-top: 5px; }
+    .stop-details { font-size: 0.81rem; color: var(--muted); margin-top: 2px; }
+    .stop-link {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 0.78rem;
+      color: var(--primary); background: #fff; border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+    .ext-offline-note { font-size: 0.73rem; color: var(--danger); margin-top: 4px; display: none; }
+    body.is-offline .ext-offline-note { display: block; }
+
+    .plan-b { background: var(--warn-light); border-left: 4px solid var(--warn); padding: 9px 11px; border-radius: 6px; font-size: 0.81rem; margin-top: 10px; }
+
+    .check-group { margin-bottom: 12px; }
+    .check-group h3 { margin: 0 0 6px; font-size: 0.88rem; color: var(--primary); }
+    .check-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 0.88rem; cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--surface); padding: 5px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+    .sub-tab-btn { border: none; background: transparent; color: var(--muted); padding: 8px 6px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .sub-tab-btn.active { background: var(--primary); color: #fff; }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .wizard-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .wizard-step-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+      border-radius: 10px; padding: 7px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .wizard-step-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .wizard-pane { display: none; }
+    .wizard-pane.active { display: block; }
+
+    .interest-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+    .interest-chip {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s; font-size: 0.8rem;
+    }
+    .interest-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-light); color: #115e59; }
+    .interest-chip input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .interest-chip-title { font-weight: 700; display: block; line-height: 1.25; }
+    .interest-chip-sub { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; line-height: 1.25; }
+    .interest-chip:has(input:checked) .interest-chip-sub { color: #0f766e; }
+
+    .trip-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt); margin-bottom: 7px;
+    }
+    .trip-row.active { border-color: var(--primary); background: var(--primary-light); }
+    .trip-row-title { font-weight: 700; font-size: 0.88rem; }
+    .trip-row-sub { font-size: 0.75rem; color: var(--muted); }
+    .trip-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .field-group { margin-bottom: 9px; }
+    .field-group label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .check-inline { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; margin: 5px 0; cursor: pointer; }
+    .check-inline input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 10px 13px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.88rem; font-family: inherit; background: #fff;
+    }
+    textarea.code-box { min-height: 175px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; background: #f8fafc; }
+    input[type="file"] { display: none; }
+    .status-msg { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-top: 6px; min-height: 18px; }
+
+    nav.bottom-nav.has-excursions { grid-template-columns: repeat(6, 1fr); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted); font-size: 0.66rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1.1; }
+    .nav-btn.active { color: var(--primary); }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; }
+    table.comp-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 0.78rem; background: #fff; }
+    table.comp-table th, table.comp-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    table.comp-table th { background: var(--primary-light); color: var(--primary); font-weight: 700; white-space: nowrap; }
+    table.comp-table tr:nth-child(even) td { background: var(--surface-alt); }
+    table.comp-table tr:last-child td { border-bottom: none; }
+    .comp-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .comp-pill.rec { background: var(--warn-light); color: var(--warn); }
+    .comp-pill.diy { background: var(--accent-light); color: #115e59; }
+    .comp-sub { color: var(--muted); font-size: 0.73rem; margin-top: 3px; display: block; }
+
+    .alarm-box {
+      background: var(--danger-light); border: 1px solid #fecaca; border-left: 4px solid var(--danger);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.82rem;
+    }
+    .alarm-box strong { color: var(--danger); }
+    .alarm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .alarm-countdown { font-weight: 800; color: var(--danger); font-size: 0.9rem; margin-top: 4px; }
+    .day-comp-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; background: #fff; }
+    .day-comp-title { font-size: 0.82rem; font-weight: 800; color: var(--primary); padding: 8px 10px; background: var(--primary-light); border-bottom: 1px solid var(--border); }
+    table.day-comp-table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.75rem; }
+    table.day-comp-table th, table.day-comp-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    table.day-comp-table th { background: var(--surface-alt); color: var(--muted); font-weight: 700; white-space: nowrap; }
+    table.day-comp-table tr:last-child td { border-bottom: none; }
+    .step-badge { display: inline-block; background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-right: 6px; }
+    .plan-archive-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid var(--border); border-radius:10px; background:var(--surface-alt); margin-bottom:7px; }
+    .plan-archive-row.active { border-color:var(--primary); background:var(--primary-light); }
+
+    .diy-guides-wrap { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .diy-guide-card {
+      border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 10px; overflow: hidden;
+    }
+    .diy-guide-head {
+      padding: 9px 11px; background: #ccfbf1; color: #115e59; font-weight: 800; font-size: 0.82rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .diy-guide-head:after { content: "▾"; font-size: 0.9rem; }
+    details.diy-guide-card[open] .diy-guide-head:after { content: "▴"; }
+    .diy-guide-body { padding: 10px 12px; font-size: 0.8rem; color: var(--text); }
+    .diy-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .diy-meta-pill { background: #fff; border: 1px solid #99f6e4; color: #0f766e; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .diy-section-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; color: #0f766e; font-weight: 800; margin: 8px 0 4px; }
+    .diy-list { margin: 0 0 6px; padding-left: 16px; }
+    .diy-list li { margin-bottom: 2px; }
+    .diy-tip { background: #fff; border-left: 3px solid var(--accent); padding: 6px 9px; border-radius: 6px; margin-top: 8px; font-size: 0.77rem; }
+
+    .active-map-box { width: 100%; height: 260px; border-radius: 8px; border: 1px solid #cbd5e1; background: #e2e8f0; overflow: hidden; z-index: 1; }
+    .active-map-box.mob { height: 220px; }
+    .map-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 0.74rem; }
+    .map-toggle-group { display: inline-flex; background: #e2e8f0; border-radius: 999px; padding: 2px; }
+    .map-toggle-btn { border: none; background: transparent; color: #334155; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+    .map-toggle-btn.active { background: var(--primary); color: #fff; }
+    .leaflet-popup-content { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 0.78rem; line-height: 1.35; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      color-scheme: light;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea.code-box {
+      color-scheme: light;
+      color: var(--text);
+      background: #f8fafc;
+    }
+    table.comp-table, table.day-comp-table {
+      color-scheme: light;
+      color: var(--text);
+      background: #fff;
+    }
+    .active-map-box {
+      color-scheme: light;
+      background: #e2e8f0;
+    }
+    .leaflet-container, .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      color-scheme: light;
+      background: #fff;
+      color: var(--text);
+    }
+
+    @media print {
+      header.mob-header, nav.bottom-nav, .day-strip, .offline-banner, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .tab-panel { display: block !important; }
+      #tab-data { display: none !important; }
+      .day-card, .card, .mini-map-wrap, .stop-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none; }
+    }
+
+.header-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.version-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.2px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.32); white-space: nowrap; flex-shrink: 0; }
+
+</style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+
+<header class="mob-header">
+  <div class="header-top">
+    <div class="brand">
+      <h1 id="trip-title">Reisplanner Mobiel</h1>
+      <p id="trip-subtitle">v7.6.0 Pro • Interesses &amp; Activiteiten-Intake • Top 5 excursies per dag</p>
+    </div>
+    <div class="header-badges"><span id="app-version-badge" class="version-badge" title="Huidige app-versie">v7.6.0 Pro</span><span id="net-pill" class="status-pill online"><span class="dot"></span><span id="net-text">Online</span></span></div>
+  </div>
+  <div class="header-controls">
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="mode-city">🏙️ Stedentrip</button>
+      <button type="button" class="mode-btn" id="mode-cruise">🚢 Cruise</button>
+    </div>
+  </div>
+</header>
+
+<main class="mob-main">
+  <div class="offline-banner" id="offline-banner">
+    📡 Geen internetverbinding — offline-modus actief met lokaal opgeslagen trips, paklijst en SVG-minikaarten.
+  </div>
+
+  <!-- TAB 1: OVERZICHT -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <h2 style="margin:0;">Overzicht &amp; Verblijf / Schip</h2>
+        <button type="button" id="btn-refresh-live" class="btn btn-sm btn-primary">🔄 Update weer &amp; excursies</button>
+      </div>
+      <div id="overview-details"></div>
+      <div id="refresh-live-status" class="status-msg"></div>
+    </div>
+    <div id="live-arrival-info"></div>
+    <div class="card">
+      <h2>Snel naar een dag</h2>
+      <div id="quick-days" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAGEN -->
+  <section id="tab-days" class="tab-panel">
+    <div class="day-strip" id="day-strip"></div>
+    <div style="margin-bottom:10px; display:flex; gap:6px;">
+      <input type="text" id="search-input" placeholder="Zoek op activiteit, haven, restaurant..." />
+      <button type="button" id="btn-clear-search" class="btn btn-sm">✕</button>
+    </div>
+    <div id="days-container"></div>
+  </section>
+
+  <!-- TAB 2B: EXCURSIES (ALLEEN STEDENTRIP) -->
+  <section id="tab-excursions" class="tab-panel">
+    <div id="excursions-tab-container"></div>
+  </section>
+
+  <!-- TAB 3: TIPS -->
+  <section id="tab-sights" class="tab-panel">
+    <div class="card">
+      <h2>Bezienswaardigheden &amp; Havens</h2>
+      <div id="sights-list" class="stop-list"></div>
+    </div>
+    <div class="card">
+      <h2>Eten &amp; Drinken</h2>
+      <div id="food-list" class="stop-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bronnen &amp; Officiële Links</h2>
+      <div id="sources-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PAKLIJST -->
+  <section id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Paklijst</h2>
+        <button type="button" id="btn-reset-checks" class="btn btn-sm">Reset vinkjes</button>
+      </div>
+      <div id="checklist-container"></div>
+      <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="new-check-item" placeholder="Eigen item toevoegen..." />
+        <div class="btn-row">
+          <select id="new-check-cat">
+            <option value="Documenten & Geld">Documenten</option>
+            <option value="Kleding & Schoenen">Kleding</option>
+            <option value="Elektronica">Elektronica</option>
+            <option value="Gezondheid & Overig">Overig</option>
+          </select>
+          <button type="button" id="btn-add-check" class="btn btn-accent">➕ Toevoegen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TRIPS / 4-STAPS INTAKE / DATA -->
+  <section id="tab-data" class="tab-panel">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" data-sub="intake">🧭 4-Staps Intake</button>
+      <button type="button" class="sub-tab-btn" data-sub="new">✨ Trips &amp; Nieuw</button>
+      <button type="button" class="sub-tab-btn" data-sub="json">📂 Patch &amp; JSON</button>
+    </div>
+
+    <div id="sub-intake" class="sub-panel active">
+      <div class="card">
+        <h2>4-Staps Reisbureau-Intake</h2>
+        <p style="font-size:0.79rem; color:var(--muted); margin-top:0;">
+          Stel je wensen en activiteitentypes (wandelen, natuur, musea, etc.) in via 4 stappen en genereer een complete onderzoeks- en JSON-prompt voor een <strong>Cruise</strong> of <strong>Stedentrip</strong>.
+        </p>
+
+        <div class="wizard-steps">
+          <button type="button" class="wizard-step-btn active" data-step="1">1. Basis</button>
+          <button type="button" class="wizard-step-btn" data-step="2">2. Route</button>
+          <button type="button" class="wizard-step-btn" data-step="3">3. Interesses &amp; Stijl</button>
+          <button type="button" class="wizard-step-btn" data-step="4">4. Prompt</button>
+        </div>
+
+        <div class="wizard-pane active" id="wp-1">
+          <div class="btn-row">
+            <div class="field-group" style="margin:0;">
+              <label for="d-type">Reistype</label>
+              <select id="d-type">
+                <option value="city">🏙️ Stedentrip</option>
+                <option value="cruise">🚢 Cruise</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin:0;">
+              <label for="d-pax">Gezelschap</label>
+              <input id="d-pax" type="text" value="2 volwassenen" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <div class="field-group" style="margin:0;">
+              <label for="d-duration">Reisduur</label>
+              <input id="d-duration" type="text" value="5 dagen" />
+            </div>
+            <div class="field-group" style="margin:0;">
+              <label for="d-period">Periode / Data</label>
+              <input id="d-period" type="text" value="28-12-2026 t/m 07-01-2027" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="d-budget">Budgetindicatie</label>
+            <input id="d-budget" type="text" value="Goede prijs-kwaliteit, focus op gratis/zelfstandige opties" />
+          </div>
+          <div id="intake-date-sync-note" class="status-msg" style="color:var(--muted); font-weight:600; margin-bottom:6px;"></div>
+          <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">Volgende: Route &amp; Vlucht →</button>
+        </div>
+
+        <div class="wizard-pane" id="wp-2">
+          <div class="field-group">
+            <label for="d-region">Regio / Bestemming / Route</label>
+            <input id="d-region" type="text" value="Málaga / Andalusië (of Caraïben / Middellandse Zee bij cruise)" />
+          </div>
+          <div class="field-group">
+            <label for="d-weather">Weervoorkeur</label>
+            <input id="d-weather" type="text" value="Mild tot warm weer, geschikt om te wandelen" />
+          </div>
+          <div class="field-group">
+            <label for="d-airports">Gewenste vertrekluchthavens</label>
+            <input id="d-airports" type="text" value="Schiphol (AMS), Eindhoven (EIN) of Rotterdam (RTM)" />
+          </div>
+          <div class="field-group">
+            <label for="d-agency">Boekingsvoorkeur / Zekerheid</label>
+            <input id="d-agency" type="text" value="Zelfstandig of ANVR/SGR-compleet pakket" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" onclick="goWizardStep(1)">← Vorige</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(3)">Volgende: Interesses &amp; Stijl →</button>
+          </div>
+        </div>
+
+        <div class="wizard-pane" id="wp-3">
+          <div class="field-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <label style="margin:0;">Interesses &amp; activiteitentypes (meerdere opties mogelijk)</label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btn-interests-all">Alles</button>
+                <button type="button" class="btn btn-sm" id="btn-interests-none">Wissen</button>
+              </div>
+            </div>
+            <div class="interest-grid" id="intake-interests-grid">
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Wandelen & stadsroutes" checked />
+                <span>
+                  <span class="interest-chip-title">🚶 Wandelen &amp; stadsroutes</span>
+                  <span class="interest-chip-sub">Stadswandelingen, uitzichtpunten, rustige buurten</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Natuur & parken" checked />
+                <span>
+                  <span class="interest-chip-title">🌿 Natuur &amp; parken</span>
+                  <span class="interest-chip-sub">Parken, kust/strand, botanische tuinen, dagtrips</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Musea & kunst" checked />
+                <span>
+                  <span class="interest-chip-title">🏛️ Musea &amp; kunst</span>
+                  <span class="interest-chip-sub">Geschiedenis, moderne kunst, kleinschalige musea</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Architectuur & erfgoed" />
+                <span>
+                  <span class="interest-chip-title">🏰 Architectuur &amp; erfgoed</span>
+                  <span class="interest-chip-sub">Historische centra, monumenten, street art</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Eten & drinken" checked />
+                <span>
+                  <span class="interest-chip-title">🍽️ Eten &amp; drinken</span>
+                  <span class="interest-chip-sub">Lokale specialiteiten, tapas/bistro's, koffiebarretjes</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Lokale markten & winkelen" />
+                <span>
+                  <span class="interest-chip-title">🛍️ Lokale markten &amp; winkelen</span>
+                  <span class="interest-chip-sub">Versmarkten, boetiekjes, ambacht</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Fotografie" />
+                <span>
+                  <span class="interest-chip-title">📷 Fotografie</span>
+                  <span class="interest-chip-sub">Fotogenieke plekken, golden hour, panoramapunten</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Cultuur & lokaal leven" />
+                <span>
+                  <span class="interest-chip-title">🎭 Cultuur &amp; lokaal leven</span>
+                  <span class="interest-chip-sub">Pleinen, tradities, kleinschalige optredens</span>
+                </span>
+              </label>
+              <label class="interest-chip">
+                <input type="checkbox" name="d-interest" value="Slechtweer-alternatieven" checked />
+                <span>
+                  <span class="interest-chip-title">☔ Slechtweer-alternatieven</span>
+                  <span class="interest-chip-sub">Overdekte markten, musea, binnenstops</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="d-interest-extra">Extra interesse-toelichting (optioneel)</label>
+            <input id="d-interest-extra" type="text" placeholder="Bijv. graag rustige wandelroutes, vermijd drukke massatoerisme-plekken..." />
+          </div>
+          <div class="field-group">
+            <label for="d-stay-location">Hotel of gebied van het verblijf (stedentrip)</label>
+            <input id="d-stay-location" type="text" placeholder="Bijv. Paseo Martiricos, Málaga (startpunt voor excursies &amp; routes)" />
+          </div>
+          <div class="field-group">
+            <label for="d-lines">Voorkeur rederijen (bij cruise) of hoteltype</label>
+            <input id="d-lines" type="text" value="Centraal gelegen verblijf / Mein Schiff, AIDA, Holland America Line" />
+          </div>
+          <div class="field-group">
+            <label for="d-cabin">Hut- of kamereisen</label>
+            <input id="d-cabin" type="text" value="Rustige ligging; bij cruise balkonhut weg van bars, restaurants, theater, lift en trap" />
+          </div>
+          <div class="field-group">
+            <label for="d-excursions">Excursies &amp; tempo</label>
+            <input id="d-excursions" type="text" value="Zelfstandig te voet of met lokaal OV; geen verplichte grote busgroepen" />
+          </div>
+          <div class="field-group">
+            <label for="d-notes">Opmerkingen / Bijzonderheden</label>
+            <textarea id="d-notes" rows="3" placeholder="Bijv. dieetwensen, verjaardag, mobiliteit, rustige voorkeur, specifieke data vermijden..."></textarea>
+          </div>
+          <label class="check-inline"><input type="checkbox" id="d-prehotel" checked /> Inclusief 1 nacht pre-cruise hotel / rustige aankomstdag</label>
+          <label class="check-inline"><input type="checkbox" id="d-planb" checked /> Inclusief Plan B bij regen / slecht weer per dag</label>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn" onclick="goWizardStep(2)">← Vorige</button>
+            <button type="button" class="btn btn-primary" onclick="goWizardStep(4)">Volgende: Prompt →</button>
+          </div>
+        </div>
+
+        <div class="wizard-pane" id="wp-4">
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" id="btn-build-discovery">✨ Genereer Intake-Prompt</button>
+            <button type="button" class="btn btn-primary" id="btn-gen-delta">🔄 Update-patch Prompt</button>
+          </div>
+          <button type="button" class="btn" id="btn-copy-discovery" style="margin-bottom:8px;">📋 Kopieer Prompt</button>
+          <button type="button" class="btn btn-primary" id="btn-go-patch" style="margin-bottom:8px;">📂 Naar Patch &amp; JSON</button>
+          <textarea id="discovery-output" class="code-box" style="min-height:210px;" placeholder="Klik op 'Genereer Intake-Prompt' om de volledige prompt te maken..."></textarea>
+          <div id="discovery-status" class="status-msg"></div>
+          <button type="button" class="btn" onclick="goWizardStep(3)" style="margin-top:6px;">← Terug naar Stap 3</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sub-new" class="sub-panel">
+      <div class="card">
+        <h2>Nieuwe trip maken (Cruise of Stedentrip)</h2>
+        <div class="btn-row">
+          <div class="field-group" style="margin:0;">
+            <label for="new-trip-type">Reistype</label>
+            <select id="new-trip-type">
+              <option value="city">🏙️ Stedentrip</option>
+              <option value="cruise">🚢 Cruise</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin:0;">
+            <label for="new-trip-days">Aantal dagen</label>
+            <input type="number" id="new-trip-days" min="1" max="30" value="5" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="new-trip-title">Titel / Bestemming of Route</label>
+          <input type="text" id="new-trip-title" placeholder="Bijv. Lissabon of Middellandse Zee Cruise" />
+        </div>
+        <div class="field-group">
+          <label for="new-trip-dates">Data / Periode</label>
+          <input type="text" id="new-trip-dates" placeholder="Bijv. 10-05-2027 t/m 15-05-2027" />
+        </div>
+        <div class="field-group">
+          <label for="new-trip-stay">Verblijf of Schip / Hut</label>
+          <input type="text" id="new-trip-stay" placeholder="Bijv. Hotel centrum of Balkonhut rustig dek" />
+        </div>
+        <div class="field-group">
+          <label>Interesses &amp; activiteitentypes voor deze trip</label>
+          <div class="interest-grid" id="new-trip-interests-grid">
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Wandelen & stadsroutes" checked />
+              <span><span class="interest-chip-title">🚶 Wandelen &amp; stadsroutes</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Natuur & parken" checked />
+              <span><span class="interest-chip-title">🌿 Natuur &amp; parken</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Musea & kunst" checked />
+              <span><span class="interest-chip-title">🏛️ Musea &amp; kunst</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Architectuur & erfgoed" />
+              <span><span class="interest-chip-title">🏰 Architectuur &amp; erfgoed</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Eten & drinken" checked />
+              <span><span class="interest-chip-title">🍽️ Eten &amp; drinken</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Lokale markten & winkelen" />
+              <span><span class="interest-chip-title">🛍️ Lokale markten</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Fotografie" />
+              <span><span class="interest-chip-title">📷 Fotografie</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Cultuur & lokaal leven" />
+              <span><span class="interest-chip-title">🎭 Cultuur &amp; lokaal</span></span>
+            </label>
+            <label class="interest-chip">
+              <input type="checkbox" name="new-interest" value="Slechtweer-alternatieven" checked />
+              <span><span class="interest-chip-title">☔ Slechtweer-plan B</span></span>
+            </label>
+          </div>
+        </div>
+        <button type="button" id="btn-create-trip" class="btn btn-accent">✨ Maak nieuwe trip aan</button>
+        <div id="trip-status" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Mijn plannen (voorgaande trips &amp; cruises)</h2>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
+          Schakel direct tussen al je opgeslagen of eerdere trips en cruises, maak een kopie of verwijder oude plannen.
+        </p>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" id="filter-plans-all">Alle</button>
+          <button type="button" class="btn btn-sm" id="filter-plans-cruise">🚢 Cruises</button>
+          <button type="button" class="btn btn-sm" id="filter-plans-city">🏙️ Stedentrips</button>
+        </div>
+        <div id="saved-trips-list"></div>
+      </div>
+    </div>
+
+    <div id="sub-json" class="sub-panel">
+      <div class="card">
+        <h2><span class="step-badge">1</span> Snelle Delta-patch (wijzigingen toepassen)</h2>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
+          Plak hier alleen de gewijzigde velden (JSON-patch) om je actieve trip bij te werken zonder de rest te overschrijven.
+        </p>
+        <textarea id="patch-input" class="code-box" style="min-height:110px;" placeholder='{"meta": {"checkedDate": "24-12-2026", "weather": "17 °C zonnig", "interestsList": ["Wandelen & stadsroutes", "Natuur & parken", "Musea & kunst"]}}'></textarea>
+        <div class="btn-row" style="margin-top:8px; margin-bottom:0;">
+          <button type="button" id="btn-apply-patch" class="btn btn-accent">🔄 Pas Delta-patch toe</button>
+          <button type="button" id="btn-clear-patch" class="btn">🧹 Leegmaken</button>
+        </div>
+        <div id="patch-status" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-badge">2</span> Bestanden &amp; Back-up (Import / Export / PDF)</h2>
+        <div class="btn-row">
+          <label class="btn btn-primary" style="margin:0;">
+            📂 Importeer JSON
+            <input type="file" id="json-file-input" accept=".json,application/json" />
+          </label>
+          <button type="button" id="btn-export" class="btn">💾 Exporteer JSON</button>
+        </div>
+        <button type="button" id="btn-print" class="btn" style="margin-bottom:8px;">🖨️ Print / Opslaan als PDF</button>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button type="button" id="btn-reset-city" class="btn">↩️ Málaga voorbeeld</button>
+          <button type="button" id="btn-reset-cruise" class="btn">🚢 Cruise voorbeeld</button>
+        </div>
+        <div id="json-status" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-badge">3</span> Volledige JSON (Geavanceerd)</h2>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
+          Bekijk of bewerk het volledige databestand van de actieve reis.
+        </p>
+        <textarea id="json-editor" class="code-box" style="min-height:200px;"></textarea>
+        <button type="button" id="btn-apply-json" class="btn btn-accent" style="margin-top:8px;">✅ Pas JSON toe &amp; bewaar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" role="tablist">
+  <button type="button" class="nav-btn active" data-tab="overview"><span class="ico">🏠</span><span>Overzicht</span></button>
+  <button type="button" class="nav-btn" data-tab="days"><span class="ico">📅</span><span>Dagen</span></button>
+  <button type="button" class="nav-btn" data-tab="excursions" id="nav-btn-excursions" style="display:none;"><span class="ico">🗺️</span><span>Excursies</span></button>
+  <button type="button" class="nav-btn" data-tab="sights"><span class="ico">📍</span><span>Tips</span></button>
+  <button type="button" class="nav-btn" data-tab="checklist"><span class="ico">☑️</span><span>Paklijst</span></button>
+  <button type="button" class="nav-btn" data-tab="data"><span class="ico">🧭</span><span>Intake/Data</span></button>
+</nav>
+
+<script>
+const CITY_DEMO_DATA = {
+  id: "demo-city-malaga",
+  type: "city",
+  meta: {
+    title: "Málaga — Oud & Nieuw",
+    subtitle: "28-12-2026 t/m 07-01-2027 • 11 dagen",
+    checkedDate: "23-12-2026",
+    travelers: "2 personen",
+    pace: "Gemiddeld",
+    interests: "Wandelen & stadsroutes, Natuur & parken, Musea & kunst, Eten & drinken",
+    interestsList: ["Wandelen & stadsroutes", "Natuur & parken", "Musea & kunst", "Eten & drinken"],
+    accommodation: "Verblijf Paseo Martiricos, Málaga",
+    transport: "EMT Málaga stadsbussen (o.a. luchthaven)",
+    currency: "EUR (€)",
+    weather: "16–18 °C overdag, 7–12 °C 's nachts; kans op winterse buien.",
+    totalBudgetNote: "Gratis activiteiten focus; Caminito del Rey ca. € 76 indicatief.",
+    stats: { days: 11, stops: 45, mapLocations: 79 }
+  },
+  excursionsComparison: [
+    {
+      rank: 1,
+      title: "Caminito del Rey (Koningspad)",
+      rec: "€ 65–€ 85 p.p. • Incl. bus vanaf Málaga, gids & entreeticket",
+      recMeta: "Vaste groep & vertrektijd (ca. 6–7 uur)",
+      diy: "€ 10–€ 18 entree + € 10–€ 15 trein/shuttle p.p.",
+      diyMeta: "Volledige vrijheid in looptempo & fotostops (wel op tijd ticket boeken)",
+      diff: "Bespaar ca. € 40–€ 55 p.p.",
+      verdict: "DIY",
+      verdictNote: "Zelfstandig met trein + shuttle goed te doen; alleen tijdig entree reserveren."
+    },
+    {
+      rank: 2,
+      title: "Nerja & Frigiliana dagtrip",
+      rec: "€ 55–€ 75 p.p. • Bus + reisleider langs grotten & wit dorp",
+      recMeta: "Strak dagschema, minder tijd per dorp",
+      diy: "ALSA-bus Málaga–Nerja ca. € 10–€ 12 retour + lokale bus Frigiliana € 3",
+      diyMeta: "Zelf bepalen hoe lang je in het centrum of op het uitzichtpunt blijft",
+      diff: "Bespaar ca. € 40–€ 60 p.p.",
+      verdict: "DIY",
+      verdictNote: "Uitstekende OV-verbinding; ideaal op eigen tempo."
+    },
+    {
+      rank: 3,
+      title: "Alcazaba & Gibralfaro rondleiding",
+      rec: "€ 35–€ 49 p.p. • Inclusief gids en fast-track entree",
+      recMeta: "Veel historische context, 2–3 uur in groep",
+      diy: "Combiticket ca. € 5,50–€ 10 p.p. (zondag na 14:00 vaak gratis)",
+      diyMeta: "Optioneel eigen audiotour op telefoon; rustiger klimmen",
+      diff: "Bespaar ca. € 30–€ 39 p.p.",
+      verdict: "DIY",
+      verdictNote: "Gemakkelijk te voet vanuit het centrum; gids alleen bij diepe interesse."
+    },
+    {
+      rank: 4,
+      title: "Museo Picasso & Historisch Centrum",
+      rec: "€ 40–€ 55 p.p. • Privé- of groepsgids + entree",
+      recMeta: "Vaste tijdsloten en groepsdynamiek",
+      diy: "Online entree ca. € 12 p.p. + gratis stadswandeling",
+      diyMeta: "Zelf bepalen welke zalen je langer bekijkt",
+      diff: "Bespaar ca. € 28–€ 43 p.p.",
+      verdict: "DIY",
+      verdictNote: "Goed zelfstandig te plannen; boek wel online een tijdslot."
+    },
+    {
+      rank: 5,
+      title: "Ronda & Setenil de las Bodegas",
+      rec: "€ 69–€ 95 p.p. • Directe touringcar zonder overstappen",
+      recMeta: "Lange dag (9–10 uur), weinig eigen speling",
+      diy: "Trein/ALSA-bus ca. € 22–€ 30 retour (beperkte directe tijden)",
+      diyMeta: "Lastiger te combineren met Setenil zonder huurauto",
+      diff: "Bespaar ca. € 45–€ 65 p.p.",
+      verdict: "Recommended",
+      verdictNote: "Bij combinatie van beide dorpen geeft georganiseerd vervoer veel gemak."
+    }
+  ],
+  sights: [
+    { name: "Museo Picasso Málaga", address: "Calle San Agustín, 8, 29015 Málaga", note: "Tentoonstelling Munch–Picasso." },
+    { name: "Alcazaba de Málaga", address: "Calle Alcazabilla, 2, 29012 Málaga", note: "Historisch fort boven Teatro Romano." },
+    { name: "Centre Pompidou Málaga", address: "Muelle Uno, 29016 Málaga", note: "Moderne kunst aan de haven." },
+    { name: "Jardín Botánico La Concepción", address: "Camino del Jardín Botánico, 3, 29014 Málaga", note: "Zondag gratis vanaf 14:00 uur." },
+    { name: "Mercado de Atarazanas", address: "Calle Atarazanas, 8, 29005 Málaga", note: "Ma–Za 08:00–15:00." },
+    { name: "Catedral de Málaga", address: "Calle Molina Lario, 9, 29015 Málaga", note: "Buiten gratis, binnen € 6 p.p." }
+  ],
+  food: [
+    { name: "El Marisquero", address: "Calle Olózaga, 7, 29005 Málaga", note: "Pescaíto frito & zeevruchten." },
+    { name: "Mercado de Atarazanas", address: "Calle Atarazanas, 8, 29005 Málaga", note: "Verse tapasbars in de markthal." }
+  ],
+  sources: [
+    { label: "AEMET – Klimaat Málaga", url: "https://www.aemet.es/" },
+    { label: "Caminito del Rey – Tickets", url: "https://www.caminitodelrey.info/" },
+    { label: "ALSA – Bus Málaga–Nerja", url: "https://www.alsa.es/" },
+    { label: "EMT Málaga – Stadsbussen", url: "https://www.emtmalaga.es/" }
+  ],
+  checklist: {
+    "Documenten & Geld": ["Paspoort / ID-kaart", "Zorgpas / reisverzekering", "Vlucht- & verblijfbevestiging", "Pinpas & creditcard"],
+    "Kleding & Schoenen": ["Wandelschoenen", "Laagjes voor 7–18 °C", "Regenjas / paraplu", "Zonnebril"],
+    "Elektronica": ["Telefoon + oplader", "Powerbank", "Oordopjes"],
+    "Gezondheid & Overig": ["Dagrugzak", "Waterfles", "Blarenpleisters"]
+  },
+  days: [
+    { day: 1, date: "28-12-2026", title: "Aankomst Málaga", distance: "Afh. van aankomst", cost: "€ 0,00", summary: "Aankomst bij Paseo Martiricos en avondwandeling langs verlichte straten.", planB: "Overdekte passages en korte binnenstops.", excursionsComparison: [
+      {
+        rank: 1, title: "Caminito del Rey (Koningspad)", rec: "€ 65–€ 85 p.p. • Incl. bus, gids & entree", diy: "€ 22–€ 30 p.p. • Trein + shuttle + ticket", diff: "Bespaar € 40–€ 55 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "6–7 uur (incl. reis)", distance: "ca. 7,7 km wandelen", transport: "Trein vanaf María Zambrano → El Chorro + shuttle",
+          routeStops: [
+            { name: "Estación María Zambrano", location: "Estación María Zambrano, Málaga" },
+            { name: "Station El Chorro", location: "El Chorro, Málaga" },
+            { name: "Caminito del Rey", location: "Caminito del Rey" }
+          ],
+          highlights: ["Spectaculaire kloofwandeling op 100 m hoogte", "Volledige vrijheid in looptempo en fotostops"],
+          tips: "Boek het entreeticket ruim van tevoren via de officiële website."
+        }
+      },
+      {
+        rank: 2, title: "Nerja & Frigiliana dagtrip", rec: "€ 55–€ 75 p.p. • Bus + reisleider", diy: "€ 13–€ 15 p.p. • ALSA-bus + lokale bus", diff: "Bespaar € 40–€ 60 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "6–7 uur", distance: "ca. 4 km wandelen", transport: "ALSA-bus vanaf Málaga busstation",
+          routeStops: [
+            { name: "Estación de Autobuses", location: "Estación de Autobuses, Málaga" },
+            { name: "Balcón de Europa", location: "Balcón de Europa, Nerja" },
+            { name: "Frigiliana", location: "Frigiliana" }
+          ],
+          highlights: ["Uitzicht over de kust vanaf Balcón de Europa", "Witte straatjes in Frigiliana"],
+          tips: "Check de vertrektijd van de laatste bus van Frigiliana terug naar Nerja."
+        }
+      },
+      {
+        rank: 3, title: "Alcazaba & Gibralfaro rondleiding", rec: "€ 35–€ 49 p.p. • Gids + fast-track entree", diy: "€ 5,50–€ 10 p.p. • Combiticket te voet", diff: "Bespaar € 30–€ 39 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2,5–3 uur", distance: "ca. 3,2 km", transport: "Te voet vanuit centrum",
+          routeStops: [
+            { name: "Teatro Romano", location: "Teatro Romano, Málaga" },
+            { name: "Alcazaba de Málaga", location: "Alcazaba de Málaga" },
+            { name: "Castillo de Gibralfaro", location: "Castillo de Gibralfaro, Málaga" }
+          ],
+          highlights: ["Patio's en tuinen van het Alcazaba", "Panoramisch uitzicht vanaf Gibralfaro"],
+          tips: "Op zondag na 14:00 vaak gratis toegang."
+        }
+      },
+      {
+        rank: 4, title: "Museo Picasso & Historisch Centrum", rec: "€ 40–€ 55 p.p. • Gids + entree", diy: "€ 12 p.p. • Online tijdslot + wandeling", diff: "Bespaar € 28–€ 43 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "ca. 1,5 km", transport: "Te voet",
+          routeStops: [
+            { name: "Museo Picasso Málaga", location: "Museo Picasso Málaga" },
+            { name: "Plaza de la Merced", location: "Plaza de la Merced, Málaga" }
+          ],
+          highlights: ["Vaste collectie en tijdelijke expo's", "Combineer met het plein rond Picasso's geboortehuis"],
+          tips: "Boek je tijdslot vooraf online."
+        }
+      },
+      {
+        rank: 5, title: "Ronda & Setenil de las Bodegas", rec: "€ 69–€ 95 p.p. • Directe touringcar", diy: "€ 22–€ 30 p.p. • Trein/ALSA-bus retour", diff: "Bespaar € 45–€ 65 p.p.", verdict: "Recommended",
+        diyDetail: {
+          duration: "9–10 uur", distance: "ca. 4 km wandelen", transport: "Trein/bus (beperkte directe tijden)",
+          routeStops: [
+            { name: "Estación María Zambrano", location: "Estación María Zambrano, Málaga" }
+          ],
+          highlights: ["Puente Nuevo en oude centrum van Ronda", "Rotshuizen in Setenil de las Bodegas"],
+          tips: "Zonder huurauto geeft georganiseerd vervoer bij deze combinatie veel gemak."
+        }
+      }
+    ], stops: [
+      { time: "13:00", name: "Málaga Airport → verblijf", location: "Aeropuerto de Málaga-Costa del Sol", details: "35–50 min reistijd.", cost: "Apart geregeld" },
+      { time: "Avond", name: "Verlicht centrum verkennen", location: "Calle Marqués de Larios, Málaga", details: "Kerstverlichting langs Calle Larios.", cost: "€ 0" }
+    ]},
+    { day: 2, date: "29-12-2026", title: "Historisch Málaga", distance: "ca. 5–7 km", cost: "€ 0,00", summary: "Plaza de la Merced, kathedraal, Teatro Romano en kerstlichtshow.", planB: "Overdekte markt Atarazanas en korte etappes.", excursionsComparison: [
+      {
+        rank: 1, title: "Alcazaba & Gibralfaro rondleiding", rec: "€ 39 p.p. • Gids + fast-track entree", diy: "€ 5,50–€ 10 p.p. • Combiticket te voet", diff: "Bespaar € 29–€ 33,50 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2,5–3 uur", distance: "ca. 3,2 km", transport: "Te voet vanuit historisch centrum",
+          routeStops: [
+            { name: "Teatro Romano", location: "Teatro Romano, Málaga" },
+            { name: "Alcazaba de Málaga", location: "Alcazaba de Málaga" },
+            { name: "Castillo de Gibralfaro", location: "Castillo de Gibralfaro, Málaga" },
+            { name: "Plaza de la Merced", location: "Plaza de la Merced, Málaga" }
+          ],
+          highlights: ["Start bij het gratis toegankelijke Romeinse theater", "Wandel rustig door de patio's en tuinen van het Alcazaba", "Geniet van het panoramische uitzicht vanaf Gibralfaro over de stad en haven"],
+          tips: "Ga direct na opening (09:00–09:30) of kies op zondagmiddag na 14:00 voor gratis toegang."
+        }
+      },
+      {
+        rank: 2, title: "Historisch Centrum & Kathedraal Tour", rec: "€ 35 p.p. • Groepsgids 2,5 uur", diy: "€ 6–€ 10 p.p. • Eigen wandeling + entree kathedraal", diff: "Bespaar € 25–€ 29 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "ca. 2,5 km", transport: "Te voet",
+          routeStops: [
+            { name: "Plaza de la Constitución", location: "Plaza de la Constitución, Málaga" },
+            { name: "Catedral de Málaga", location: "Catedral de Málaga" },
+            { name: "Calle Marqués de Larios", location: "Calle Marqués de Larios, Málaga" },
+            { name: "Plaza de la Merced", location: "Plaza de la Merced, Málaga" }
+          ],
+          highlights: ["Bewonder de gevel en het interieur van 'La Manquita'", "Wandel door autovrije steegjes met koffie- en tapaszaken", "Sluit de middag af bij de verlichte Calle Larios"],
+          tips: "Een ticket voor het dak van de kathedraal geeft een uniek uitzicht over het oude centrum."
+        }
+      },
+      {
+        rank: 3, title: "Caminito del Rey (Dagexcursie)", rec: "€ 76 p.p. • Bus Málaga + gids + entree", diy: "€ 22–€ 30 p.p. • Trein + shuttle + ticket", diff: "Bespaar € 46–€ 54 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "6–7 uur (incl. reis)", distance: "ca. 7,7 km wandelen", transport: "Trein vanaf María Zambrano → El Chorro + shuttlebus",
+          routeStops: [
+            { name: "Estación María Zambrano", location: "Estación María Zambrano, Málaga" },
+            { name: "Station El Chorro", location: "El Chorro, Málaga" },
+            { name: "Caminito del Rey ingang", location: "Caminito del Rey" },
+            { name: "Station El Chorro", location: "El Chorro, Málaga" }
+          ],
+          highlights: ["Spectaculaire kloofwandeling op 100 m hoogte", "Volledige vrijheid in looptempo en fotostops", "Neem een lichte lunch en voldoende water mee"],
+          tips: "Boek het entreeticket ruim van tevoren via de officiële website; in het hoog- en winterseizoen raken tijdsloten snel vol."
+        }
+      },
+      {
+        rank: 4, title: "Nerja & Frigiliana (Busdagtrip)", rec: "€ 65 p.p. • Touringcar + reisleider", diy: "€ 13–€ 15 p.p. • ALSA-bus + lokale bus", diff: "Bespaar € 50–€ 52 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "6–7 uur", distance: "ca. 4 km wandelen", transport: "ALSA-bus vanaf Málaga busstation + lokale bus naar Frigiliana",
+          routeStops: [
+            { name: "Estación de Autobuses", location: "Estación de Autobuses, Málaga" },
+            { name: "Balcón de Europa (Nerja)", location: "Balcón de Europa, Nerja" },
+            { name: "Frigiliana wit dorp", location: "Frigiliana" }
+          ],
+          highlights: ["Uitzicht over de kust vanaf Balcón de Europa", "Witte straatjes met bloempotten in Frigiliana", "Zelf bepalen waar en hoe lang je luncht"],
+          tips: "Check de terugrijtijden van de laatste bus van Frigiliana terug naar Nerja."
+        }
+      },
+      {
+        rank: 5, title: "Kerstlichtshow & Tapasavond Tour", rec: "€ 59 p.p. • Begeleide avondwandeling", diy: "€ 15–€ 25 p.p. • Gratis lichtshow + eigen tapasbars", diff: "Bespaar € 34–€ 44 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–3 uur", distance: "ca. 2 km", transport: "Te voet",
+          routeStops: [
+            { name: "Calle Marqués de Larios", location: "Calle Marqués de Larios, Málaga" },
+            { name: "Plaza de la Constitución", location: "Plaza de la Constitución, Málaga" },
+            { name: "El Marisquero", location: "El Marisquero, Málaga" }
+          ],
+          highlights: ["Bekijk de kerstlichtshow (18:30, 20:30 of 22:00)", "Proef lokale tapas buiten de drukste toeristenstraat", "Ontspannen avondtempo zonder vaste groep"],
+          tips: "Ga voor de show van 18:30 ongeveer 15–20 minuten eerder staan voor een mooi zicht."
+        }
+      }
+    ], stops: [
+      { time: "09:30", name: "Vertrek Paseo Martiricos", location: "Paseo Martiricos, Málaga", details: "25–35 min lopen of EMT-bus.", cost: "€ 0" },
+      { time: "11:30", name: "Plaza de la Merced", location: "Plaza de la Merced, Málaga", details: "Koffiepauze bij Picasso-plein.", cost: "€ 0" },
+      { time: "14:00", name: "Teatro Romano", location: "Calle Alcazabilla, Málaga", details: "Dagelijks 10:00–22:00.", cost: "€ 0" },
+      { time: "18:30", name: "Kerstlichtshow Calle Larios", location: "Calle Larios, Málaga", details: "Shows om 18:30, 20:30 en 22:00.", cost: "Gratis" }
+    ]},
+    { day: 3, date: "30-12-2026", title: "Picasso & Atarazanas", distance: "ca. 6–8 km", cost: "€ 0,00", summary: "Museo Picasso, markthal, lunch bij El Marisquero en Soho.", planB: "Overdekte passages of middag bij verblijf.", excursionsComparison: [
+      {
+        rank: 1, title: "Museo Picasso & Kunstwandeling", rec: "€ 45 p.p. • Gids + entree", diy: "€ 12 p.p. • Online tijdslot + eigen tempo", diff: "Bespaar € 33 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "ca. 1,5 km", transport: "Te voet",
+          routeStops: [
+            { name: "Museo Picasso Málaga", location: "Museo Picasso Málaga" },
+            { name: "Plaza de la Merced", location: "Plaza de la Merced, Málaga" },
+            { name: "Catedral de Málaga", location: "Catedral de Málaga" }
+          ],
+          highlights: ["Neem de tijd voor de vaste collectie en tijdelijke expo's", "Combineer met het plein rond Picasso's geboortehuis"],
+          tips: "Boek je tijdslot vooraf online om de wachtrij aan de kassa over te slaan."
+        }
+      },
+      {
+        rank: 2, title: "Culinaire Markthal & Tapas Tour", rec: "€ 79 p.p. • 4 vaste stops met gids", diy: "€ 18–€ 28 p.p. • Zelf Mercado de Atarazanas & El Marisquero", diff: "Bespaar € 51–€ 61 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "ca. 1,2 km", transport: "Te voet",
+          routeStops: [
+            { name: "Mercado de Atarazanas", location: "Mercado de Atarazanas, Málaga" },
+            { name: "El Marisquero", location: "El Marisquero, Málaga" },
+            { name: "Soho wijk", location: "Soho, Málaga" }
+          ],
+          highlights: ["Bekijk het glas-in-loodraam en de verse vis/groentekramen", "Bestel versgebakken pescaíto frito bij El Marisquero"],
+          tips: "Mercado de Atarazanas is ma–za geopend tot 15:00 uur; ga vóór 13:00 voor de beste sfeer."
+        }
+      },
+      {
+        rank: 3, title: "Haven, Pompidou & Malagueta", rec: "€ 49 p.p. • Fietstour met gids", diy: "€ 9 p.p. • Entree Pompidou + wandeling", diff: "Bespaar € 40 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2,5–3 uur", distance: "ca. 4 km", transport: "Te voet langs de promenade",
+          routeStops: [
+            { name: "Muelle Uno", location: "Muelle Uno, Málaga" },
+            { name: "Centre Pompidou Málaga", location: "Centre Pompidou Málaga" },
+            { name: "Playa de la Malagueta", location: "Playa de la Malagueta, Málaga" }
+          ],
+          highlights: ["Vlakke wandeling langs de jachthaven en boulevard", "Moderne kunst onder de bekende gekleurde kubus", "Koffie in de zon met uitzicht op zee"],
+          tips: "Zeer geschikte middagroute als het rustig en zonnig weer is."
+        }
+      },
+      {
+        rank: 4, title: "Botanische Tuin La Concepción", rec: "€ 38 p.p. • Transfer + gids", diy: "€ 5,20–€ 8 p.p. • Stadsbus lijn 2 + entree", diff: "Bespaar € 30–€ 32,80 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "3 uur", distance: "ca. 3 km wandelen in tuin", transport: "EMT buslijn 2 naar eindhalte + 15 min lopen",
+          routeStops: [
+            { name: "Paseo Martiricos", location: "Paseo Martiricos, Málaga" },
+            { name: "Jardín Botánico La Concepción", location: "Jardín Botánico La Concepción, Málaga" }
+          ],
+          highlights: ["Historische tropische tuin net buiten het drukke centrum", "Mooi uitzichtpunt richting Málaga vanaf het bovenpad"],
+          tips: "Op zondag vanaf 14:00 uur vaak gratis toegang."
+        }
+      },
+      {
+        rank: 5, title: "Soho Street Art & Murals", rec: "€ 29 p.p. • Street-art gids", diy: "€ 0 p.p. • Zelfstandige route", diff: "Bespaar € 29 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "1,5 uur", distance: "ca. 2 km", transport: "Te voet",
+          routeStops: [
+            { name: "Soho wijk", location: "Soho, Málaga" },
+            { name: "Muelle Uno", location: "Muelle Uno, Málaga" }
+          ],
+          highlights: ["Grote muurschilderingen van internationale kunstenaars", "Rustigere wijk met onafhankelijke winkels en cafés"],
+          tips: "Goed te combineren met de terugwandeling vanaf Atarazanas of de haven."
+        }
+      }
+    ], stops: [
+      { time: "12:00", name: "Museo Picasso Málaga", location: "Calle San Agustín, 8, Málaga", details: "Di–Za 10:00–18:00.", cost: "Afh. van ticket" },
+      { time: "12:15", name: "Mercado de Atarazanas", location: "Calle Atarazanas, 8, Málaga", details: "Ma–Za 08:00–15:00.", cost: "Gratis toegang" },
+      { time: "13:30", name: "Lunch bij El Marisquero", location: "Calle Olózaga, 7, Málaga", details: "Pescaíto frito & zeevruchten.", cost: "Eigen rekening" }
+    ]}
+  ]
+};
+
+const CRUISE_DEMO_DATA = {
+  id: "demo-cruise-med-canaries",
+  type: "cruise",
+  meta: {
+    title: "Cruise-plan: Zon & Eilanden",
+    subtitle: "14 dagen • Balkonhut rustig gelegen • Zelfstandig aan wal",
+    checkedDate: "23-12-2026",
+    travelers: "2 personen",
+    pace: "Rustig / Gemiddeld",
+    interests: "Wandelen & stadsroutes, Natuur & parken, Eten & drinken",
+    interestsList: ["Wandelen & stadsroutes", "Natuur & parken", "Eten & drinken"],
+    accommodation: "Balkonhut (weg van bars, restaurants, theater, lift & trap)",
+    transport: "Vlucht NL + 1 nacht pre-cruise hotel",
+    currency: "EUR (€)",
+    weather: "Warm balkonweer.",
+    totalBudgetNote: "Pakketprijs (vlucht + hotel + cruise) apart bijhouden.",
+    stats: { days: 5, stops: 8, mapLocations: 8 }
+  },
+  excursionsComparison: [
+    {
+      rank: 1,
+      title: "Stads- & Historisch Centrum Highlights",
+      rec: "€ 69–€ 99 p.p. • Rederij-bus vanaf kade + gids + garantie schip wacht",
+      recMeta: "Grote groep, vaste verzamel- en wachttijden",
+      diy: "€ 0–€ 12 p.p. • Direct te voet vanaf terminal of lokaal OV/shuttle",
+      diyMeta: "Eigen tempo, rustige straatjes en pauze op een lokaal terras",
+      diff: "Bespaar ca. € 60–€ 85 p.p.",
+      verdict: "DIY",
+      verdictNote: "Beste keuze als de haven dicht bij het centrum ligt."
+    },
+    {
+      rank: 2,
+      title: "Eilandtour / Panorama Highlights (halve dag)",
+      rec: "€ 89–€ 129 p.p. • Georganiseerde touringcar langs uitzichtpunten",
+      recMeta: "Geen zorgen over route of all-aboard tijd",
+      diy: "Lokaal OV € 8–€ 20 p.p. of lokale taxi/dagkaart € 25–€ 45 p.p.",
+      diyMeta: "Meer vrijheid bij stops, maar zelf goed op tijd terug naar de kade",
+      diff: "Bespaar ca. € 45–€ 90 p.p.",
+      verdict: "Recommended",
+      verdictNote: "Handig als bezienswaardigheden ver uit elkaar liggen met weinig OV."
+    },
+    {
+      rank: 3,
+      title: "Kustwandeling & Boulevard / Strand",
+      rec: "€ 59–€ 85 p.p. • Transfer naar strand + ligbed/drankje",
+      recMeta: "Vaak drukker op georganiseerde strandlocaties",
+      diy: "€ 0–€ 10 p.p. • Lopend of korte bus-/tramrit langs de kust",
+      diyMeta: "Zelf rustigste stuk kiezen en terug wanneer je wilt",
+      diff: "Bespaar ca. € 50–€ 75 p.p.",
+      verdict: "DIY",
+      verdictNote: "Zelfstandig vrijwel altijd relaxter en stukken goedkoper."
+    },
+    {
+      rank: 4,
+      title: "Culinaire Proeverij / Lokale Markt",
+      rec: "€ 79–€ 119 p.p. • Begeleide foodtour met 3–4 vaste stops",
+      recMeta: "Vaste proefporties en hoog tempo",
+      diy: "€ 15–€ 35 p.p. • Zelf markthal en lokale bistro's binnenlopen",
+      diyMeta: "Zelf kiezen wat je eet en op eigen tempo lunchen",
+      diff: "Bespaar ca. € 55–€ 85 p.p.",
+      verdict: "DIY",
+      verdictNote: "Authentieker en aanzienlijk voordeliger op eigen gelegenheid."
+    },
+    {
+      rank: 5,
+      title: "Verre Dagexcursie (1+ uur enkele reis)",
+      rec: "€ 109–€ 159 p.p. • Incl. bus, gids, entree & all-aboard garantie",
+      recMeta: "Duurder, maar nul risico bij file of vertraging",
+      diy: "Huurauto / trein / taxi € 35–€ 75 p.p.",
+      diyMeta: "Risico bij vertraging voor eigen rekening",
+      diff: "Bespaar ca. € 50–€ 85 p.p.",
+      verdict: "Recommended",
+      verdictNote: "Kies hier voor rederij-garantie als de reistijd groot is."
+    }
+  ],
+  sights: [
+    { name: "Cruise Terminal / Kade", address: "Havenstad centrum", note: "Controleer exacte terminal en inschepingstijd." },
+    { name: "Havenboulevard & Wandelroute", address: "Havenpromenade", note: "Zelfstandig te voet of met lokaal OV." }
+  ],
+  food: [
+    { name: "Hoofdrestaurant / Buffet aan boord", address: "Schip", note: "Rustige tafels of balkonontbijt/lunch." },
+    { name: "Lokale havenbistro", address: "Havenstad", note: "Bij zelfstandige walexcursie." }
+  ],
+  sources: [
+    { label: "ANVR – Reisvoorwaarden", url: "https://www.anvr.nl/" },
+    { label: "SGR – Garantiefonds", url: "https://www.sgr.nl/" }
+  ],
+  checklist: {
+    "Documenten & Geld": ["Paspoort (min. 6 mnd geldig)", "Cruisetickets & bagagelabels", "Pre-cruise hotelbevestiging", "Reisverzekering"],
+    "Kleding & Schoenen": ["Luchtige kleding & zwemkleding", "Avondkleding voor diner", "Wandelschoenen voor havens"],
+    "Elektronica": ["Telefoon + oplader", "Wereldstekker / USB-hub", "Powerbank"],
+    "Gezondheid & Overig": ["Zonnebrand", "Reistabletten", "Kleine dagrugzak"]
+  },
+  days: [
+    { day: 1, date: "Dag 1", title: "Vlucht & pre-cruise hotel", distance: "Transfer + wandeling", cost: "Pakket", summary: "Aankomst een dag voor inscheping voor extra rust.", planB: "Rustige avond in het hotel.", stops: [
+      { time: "Ochtend", name: "Vlucht vanaf NL luchthaven", location: "Schiphol Airport", details: "Check bagage & vluchtnummer.", cost: "Pakket" },
+      { time: "Middag", name: "Pre-cruise hotel", location: "Havenstad centrum", details: "Inchecken & rustige verkenning.", cost: "Pakket" }
+    ]},
+    { day: 2, date: "Dag 2", title: "Inscheping & vertrek", distance: "ca. 2–3 km", cost: "€ 0,00", allAboard: "16:30", returnBuffer: 60, summary: "Inschepen, balkonhut bekijken en afvaart vanaf het balkon.", planB: "Eerder naar de terminal bij regen.", stops: [
+      { time: "12:00", name: "Inscheping Cruise Terminal", location: "Cruise Terminal", details: "Check boarding time.", cost: "Pakket" },
+      { time: "17:00", name: "Afvaart vanaf balkon", location: "Eigen balkon", details: "Vertrek uit de haven.", cost: "€ 0" }
+    ]},
+    { day: 3, date: "Dag 3", title: "Zeedag / Rustdag", distance: "Aan boord", cost: "€ 0,00", summary: "Ontspannen op het balkon, lezen en rustige plekken aan boord.", planB: "Binnenlounge of spa.", stops: [
+      { time: "Hele dag", name: "Zeedag aan boord", location: "Schip", details: "Rustig tempo.", cost: "€ 0" }
+    ]},
+    { day: 4, date: "Dag 4", title: "Haven 1 — Historisch centrum & boulevard", distance: "ca. 4–6 km", cost: "€ 0,00", allAboard: "17:30", returnBuffer: 45, summary: "Zelfstandige wandeling vanaf de kade door centrum en boulevard.", planB: "Korte wandeling dichtbij de haven.", stops: [
+      { time: "09:30", name: "Van boord & havenwandeling", location: "Havenboulevard", details: "Let op all-aboard tijd 17:30.", cost: "€ 0" },
+      { time: "12:30", name: "Koffie / lunch aan wal", location: "Centrum havenstad", details: "Lokale sfeer.", cost: "Eigen rekening" }
+    ], excursionsComparison: [
+      {
+        rank: 1, title: "Historisch Centrum Highlights", rec: "€ 79 p.p. • Rederij-bus + gids", diy: "€ 0–€ 8 p.p. • Direct te voet / shuttle", diff: "Bespaar € 71–€ 79 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2,5–3 uur", distance: "ca. 3,5 km", transport: "Te voet vanaf kade (optioneel havenshuttle)",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Havenboulevard", location: "Havenboulevard" },
+            { name: "Oud Stadhuis", location: "Oud Stadhuis centrum" },
+            { name: "Kerkplein & Steegjes", location: "Historisch centrum plein" },
+            { name: "Terug naar kade", location: "Cruise Terminal" }
+          ],
+          highlights: ["Wandel direct langs de kade zonder te wachten op bussen", "Bekijk de historische gevels, het plein en kleine zijstraatjes", "Drink koffie op een rustig terras buiten de hoofdstraat"],
+          tips: "Start direct na het aanmeren (09:00–09:30), dan is het nog rustig bij de pleinen en kom je ruim voor de boordtijd terug."
+        }
+      },
+      {
+        rank: 2, title: "Panoramatour & Uitzichtpunt", rec: "€ 95 p.p. • Touringcar 4 uur", diy: "€ 12–€ 18 p.p. • Lokaal OV / kabelbaan", diff: "Bespaar € 77–€ 83 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "3 uur", distance: "ca. 4 km + OV", transport: "Lokaal OV of kabelbaan naar uitzichtpunt",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Centraal OV-halte", location: "Centraal Station havenstad" },
+            { name: "Uitzichtpunt / Top", location: "Panorama uitzichtpunt" },
+            { name: "Benedenpromenade", location: "Havenpromenade" }
+          ],
+          highlights: ["Weids uitzicht over de haven en het cruiseschip vanaf boven", "Geen haast bij fotostops; loop zelf langs het bovenpad", "Neem een retourticket voor de kabelbaan of bus"],
+          tips: "Houd op het uitzichtpunt rekening met wind en neem een extra laagje mee."
+        }
+      },
+      {
+        rank: 3, title: "Culinaire Marktwandeling", rec: "€ 89 p.p. • 3 vaste proeverijen", diy: "€ 20–€ 30 p.p. • Zelf markthal & bistro", diff: "Bespaar € 59–€ 69 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "ca. 2,5 km", transport: "Te voet",
+          routeStops: [
+            { name: "Havenpoort", location: "Havenpoort" },
+            { name: "Lokale Markthal", location: "Centrale markthal" },
+            { name: "Bakkerij / Deli", location: "Oude stad bakkerij" },
+            { name: "Havenbistro", location: "Havenbistro centrum" }
+          ],
+          highlights: ["Proef verse streekproducten bij de kraampjes in de markthal", "Kies zelf je tapas, kaas of gebak in plaats van vaste porties", "Combineer met een korte wandeling door de winkelstraatjes"],
+          tips: "Markthallen zijn 's ochtends het levendigst en sluiten vaak vroeg in de middag (rond 14:00–15:00)."
+        }
+      },
+      {
+        rank: 4, title: "Kustlijn & Strandtransfer", rec: "€ 65 p.p. • Bus + ligbed", diy: "€ 4–€ 10 p.p. • Kustbus of lopend", diff: "Bespaar € 55–€ 61 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "3–4 uur", distance: "ca. 4 km", transport: "Kustbus of rustige wandeling langs boulevard",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Kustpromenade", location: "Boulevard" },
+            { name: "Stadsstrand", location: "Stadsstrand" },
+            { name: "Strandpaviljoen", location: "Strandterras" }
+          ],
+          highlights: ["Vlakke wandeling langs zee met bankjes onderweg", "Kies zelf een rustiger deel van het strand of de promenade", "Neem een drankje met uitzicht op zee"],
+          tips: "Neem handdoek, zonnebrand en klein geld mee voor een los ligbed of koffie."
+        }
+      },
+      {
+        rank: 5, title: "Kasteel & Binnenland (45 min rijden)", rec: "€ 119 p.p. • Incl. entree & all-aboard garantie", diy: "€ 45–€ 60 p.p. • Taxi / huurauto", diff: "Bespaar € 59–€ 74 p.p.", verdict: "Recommended",
+        diyDetail: {
+          duration: "4,5–5 uur", distance: "ca. 45 min rijden enkele reis", transport: "Gereserveerde taxi of huurauto (retour afspreken)",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Kasteel / Vesting", location: "Historisch kasteel" },
+            { name: "Bergdorp", location: "Bergdorp centrum" },
+            { name: "Cruise Terminal", location: "Cruise Terminal" }
+          ],
+          highlights: ["Bezoek de vestingmuren en het uitzicht over het binnenland", "Spreek bij een taxi vooraf een vaste retourprijs en wachttijd af"],
+          tips: "Omdat dit 45 min rijden is, plan minimaal 60–90 min extra terugkeermarge naar het schip in — of kies hier voor de rederij-excursie voor all-aboard garantie."
+        }
+      }
+    ]},
+    { day: 5, date: "Dag 5", title: "Haven 2 — Kust & uitzichtpunten", distance: "ca. 4–6 km", cost: "€ 0,00", allAboard: "18:00", returnBuffer: 60, summary: "Rustige haven- of OV-dag met ruim tijd terug naar het schip.", planB: "Terug aan boord voor middagrust.", stops: [
+      { time: "10:00", name: "Zelfstandige verkenning", location: "Havenstad", details: "Te voet of met lokaal OV.", cost: "€ 0" }
+    ], excursionsComparison: [
+      {
+        rank: 1, title: "Eilandtour (halve dag)", rec: "€ 109 p.p. • Rederij-touringcar", diy: "€ 15–€ 25 p.p. • Dagkaart lokaal OV", diff: "Bespaar € 84–€ 94 p.p.", verdict: "Recommended",
+        diyDetail: {
+          duration: "4 uur", distance: "OV-rondje + 2 km lopen", transport: "Dagkaart lokaal OV (bus)",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Busstation", location: "Busstation haven" },
+            { name: "Uitkijkpunt Oost", location: "Uitkijkpunt kust" },
+            { name: "Oud Vissersdorp", location: "Vissersdorp" }
+          ],
+          highlights: ["Mooie kustroute langs meerdere dorpen met 1 dagkaart", "Zelf kiezen waar je even uitstapt voor een wandeling of lunch"],
+          tips: "Check bij vertrek direct de laatste terugrijtijd van de bus en houd 60 min marge aan voor het schip."
+        }
+      },
+      {
+        rank: 2, title: "Havenboulevard & Oud Dorp", rec: "€ 69 p.p. • Begeleide wandeling", diy: "€ 0 p.p. • Zelfstandige route", diff: "Bespaar € 69 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2 uur", distance: "ca. 3 km", transport: "Te voet",
+          routeStops: [
+            { name: "Kade", location: "Cruise Terminal" },
+            { name: "Vuurtoren / Pier", location: "Vuurtoren haven" },
+            { name: "Oud Dorp", location: "Oude dorpskern" },
+            { name: "Boulevard terras", location: "Havenboulevard" }
+          ],
+          highlights: ["Gratis en ontspannen wandeling vlakbij het schip", "Kleine boetiekjes, oude kerk en uitzicht vanaf de pier"],
+          tips: "Ideale wandeling als je een rustige havendag wilt en vroeg in de middag weer wilt genieten van je balkon."
+        }
+      },
+      {
+        rank: 3, title: "Botanische Tuin & Uitzichtpunt", rec: "€ 75 p.p. • Bus + entree", diy: "€ 14 p.p. • OV + los ticket", diff: "Bespaar € 61 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2,5–3 uur", distance: "ca. 2,5 km + bus", transport: "Stadsbus of taxi (€ 10–€ 15)",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Botanische Tuin", location: "Botanische tuin" },
+            { name: "Tuinpaviljoen", location: "Uitzichtpunt tuin" },
+            { name: "Terug naar haven", location: "Cruise Terminal" }
+          ],
+          highlights: ["Schaduwrijke paden met lokale flora en rustige zitplekken", "Heel goed te combineren met een lichte lunch in de tuin"],
+          tips: "Met een taxi vanaf de kade ben je er in 10–15 minuten zonder overstap."
+        }
+      },
+      {
+        rank: 4, title: "Boottocht langs de kust", rec: "€ 99 p.p. • Via rederij", diy: "€ 35–€ 45 p.p. • Lokale aanbieder haven", diff: "Bespaar € 54–€ 64 p.p.", verdict: "DIY",
+        diyDetail: {
+          duration: "2–2,5 uur", distance: "Op het water", transport: "Lokale rondvaartboot vanaf de jachthaven",
+          routeStops: [
+            { name: "Jachthaven pier", location: "Jachthaven" },
+            { name: "Kustlijn & Baai", location: "Baai uitzichtpunt" },
+            { name: "Jachthaven pier", location: "Jachthaven" }
+          ],
+          highlights: ["Kleinere boten dan bij de rederij-excursie", "Mooi zicht op de kustlijn en je eigen cruiseschip vanaf zee"],
+          tips: "Vraag voor vertrek of er een toilet en schaduwplek aan boord is, en controleer de exacte terugkomsttijd."
+        }
+      },
+      {
+        rank: 5, title: "Verre Nationaal Park Dagtrip", rec: "€ 139 p.p. • Incl. all-aboard garantie", diy: "€ 60–€ 80 p.p. • Huurauto / taxi", diff: "Bespaar € 59–€ 79 p.p.", verdict: "Recommended",
+        diyDetail: {
+          duration: "5–6 uur", distance: "ca. 60 min rijden enkele reis", transport: "Huurauto of privéchauffeur",
+          routeStops: [
+            { name: "Cruise Terminal", location: "Cruise Terminal" },
+            { name: "Bezoekerscentrum Park", location: "Nationaal Park bezoekerscentrum" },
+            { name: "Wandelroute Lus", location: "Nationaal Park uitzichtpunt" },
+            { name: "Cruise Terminal", location: "Cruise Terminal" }
+          ],
+          highlights: ["Indrukwekkende natuur en korte uitgezette wandelroutes", "Neem voldoende water en wandelschoenen mee"],
+          tips: "Vanwege de afstand adviseert de planner hier de georganiseerde excursie met all-aboard garantie."
+        }
+      }
+    ]}
+  ]
+};
+
+const TRIPS_KEY = "csp_mob_v742_trips";
+const ACTIVE_KEY = "csp_mob_v742_active";
+const CHECK_KEY = "csp_mob_v742_checks";
+
+function loadTripsMap() {
+  try {
+    const raw = localStorage.getItem(TRIPS_KEY) || localStorage.getItem("csp_mob_v740_trips") || localStorage.getItem("csp_mob_v731_trips") || localStorage.getItem("csp_mob_v730_trips") || localStorage.getItem("csp_mob_v720_trips") || localStorage.getItem("csp_mob_v710_trips") || localStorage.getItem("csp_mob_v70_trips") || localStorage.getItem("csp_mob_v636_trips");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+        for (const k of Object.keys(parsed)) parsed[k] = normalizeTripData(parsed[k]);
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return {
+    [CITY_DEMO_DATA.id]: cloneData(CITY_DEMO_DATA),
+    [CRUISE_DEMO_DATA.id]: cloneData(CRUISE_DEMO_DATA)
+  };
+}
+
+let tripsMap = loadTripsMap();
+let activeTripId = localStorage.getItem(ACTIVE_KEY) || localStorage.getItem("csp_mob_v740_active") || localStorage.getItem("csp_mob_v731_active") || localStorage.getItem("csp_mob_v730_active") || localStorage.getItem("csp_mob_v720_active") || localStorage.getItem("csp_mob_v710_active") || localStorage.getItem("csp_mob_v70_active") || localStorage.getItem("csp_mob_v636_active") || CITY_DEMO_DATA.id;
+if (!tripsMap[activeTripId]) activeTripId = Object.keys(tripsMap)[0];
+let tripData = tripsMap[activeTripId];
+let checkState = JSON.parse(localStorage.getItem(CHECK_KEY) || localStorage.getItem("csp_mob_v740_checks") || localStorage.getItem("csp_mob_v731_checks") || localStorage.getItem("csp_mob_v730_checks") || localStorage.getItem("csp_mob_v720_checks") || localStorage.getItem("csp_mob_v710_checks") || localStorage.getItem("csp_mob_v70_checks") || localStorage.getItem("csp_mob_v636_checks") || "{}");
+let selectedDay = "all";
+let planFilter = "all";
+
+function persistAll() {
+  tripData.id = tripData.id || `trip-${Date.now()}`;
+  tripsMap[tripData.id] = tripData;
+  activeTripId = tripData.id;
+  localStorage.setItem(TRIPS_KEY, JSON.stringify(tripsMap));
+  localStorage.setItem(ACTIVE_KEY, activeTripId);
+}
+
+function deepMerge(target, patch) {
+  for (const key of Object.keys(patch)) {
+    if (patch[key] && typeof patch[key] === "object" && !Array.isArray(patch[key])) {
+      target[key] = deepMerge(target[key] && typeof target[key] === "object" ? target[key] : {}, patch[key]);
+    } else {
+      target[key] = patch[key];
+    }
+  }
+  return target;
+}
+
+function normalizeTripData(raw) {
+  if (!raw || typeof raw !== "object") return cloneData(CITY_DEMO_DATA);
+  const d = cloneData(raw);
+  const rawDays = Array.isArray(d.days) ? d.days : Array.isArray(d.itinerary) ? d.itinerary : [];
+  if (!d.type) {
+    const tStr = `${d.meta?.title || ""} ${d.meta?.subtitle || ""} ${d.title || ""} ${d.mode || ""}`.toLowerCase();
+    const hasBoard = rawDays.some(x => x && (x.allAboard || x.boardingTime || x.all_aboard));
+    d.type = (hasBoard || tStr.includes("cruise")) ? "cruise" : "city";
+  }
+  d.meta = d.meta && typeof d.meta === "object" ? d.meta : {};
+  d.meta.title = d.meta.title || d.title || (d.type === "cruise" ? "Nieuwe Cruise" : "Nieuwe Stedentrip");
+  d.meta.subtitle = d.meta.subtitle || d.subtitle || `${d.meta.dates || ""} • ${rawDays.length} dagen`.replace(/^ • /, "");
+  d.meta.checkedDate = d.meta.checkedDate || new Date().toLocaleDateString("nl-NL");
+  d.meta.travelers = d.meta.travelers || "2 personen";
+  d.meta.pace = d.meta.pace || "Gemiddeld";
+  if (Array.isArray(d.meta.interestsList)) {
+    d.meta.interests = d.meta.interests || d.meta.interestsList.join(", ");
+  } else if (typeof d.meta.interests === "string" && d.meta.interests.trim()) {
+    d.meta.interestsList = d.meta.interests.split(",").map(s => s.trim()).filter(Boolean);
+  } else {
+    d.meta.interests = d.meta.interests || "-";
+    d.meta.interestsList = [];
+  }
+  d.meta.accommodation = d.meta.accommodation || "-";
+  d.meta.transport = d.meta.transport || "-";
+  d.meta.currency = d.meta.currency || "EUR (€)";
+  d.meta.weather = d.meta.weather || "-";
+  d.meta.totalBudgetNote = d.meta.totalBudgetNote || "-";
+  d.days = rawDays.map((item, idx) => {
+    const dayObj = item && typeof item === "object" ? item : {};
+    const dayNum = dayObj.day ?? dayObj.dayNumber ?? (idx + 1);
+    const rawStops = Array.isArray(dayObj.stops) ? dayObj.stops : Array.isArray(dayObj.items) ? dayObj.items : [];
+    const stops = rawStops.map((s, sIdx) => {
+      if (typeof s === "string") return { time: `Stop ${sIdx + 1}`, name: s, location: s, details: "", cost: "", mapsUrl: "" };
+      const so = s && typeof s === "object" ? s : {};
+      return {
+        time: so.time || `Stop ${sIdx + 1}`,
+        name: so.name || so.title || `Stop ${sIdx + 1}`,
+        location: String(so.location || so.address || so.name || ""),
+        details: so.details || so.description || so.note || "",
+        cost: so.cost || "",
+        mapsUrl: so.mapsUrl || ""
+      };
+    });
+    const normAllAboard = dayObj.allAboard || dayObj.boardingTime || dayObj.all_aboard || "";
+    return {
+      day: dayNum,
+      date: dayObj.date || `Dag ${dayNum}`,
+      title: dayObj.title || `Dag ${dayNum}`,
+      distance: dayObj.distance || "",
+      cost: dayObj.cost || "",
+      summary: dayObj.summary || "",
+      planB: dayObj.planB || "",
+      allAboard: normAllAboard,
+      returnBuffer: Number(dayObj.returnBuffer) || 45,
+      excursionsComparison: Array.isArray(dayObj.excursionsComparison) ? dayObj.excursionsComparison : [],
+      stops
+    };
+  });
+  d.sights = Array.isArray(d.sights) ? d.sights : [];
+  d.food = Array.isArray(d.food) ? d.food : [];
+  d.sources = Array.isArray(d.sources) ? d.sources : [];
+  d.excursionsComparison = Array.isArray(d.excursionsComparison) ? d.excursionsComparison : (d.type === "cruise" ? cloneData(CRUISE_DEMO_DATA.excursionsComparison) : cloneData(CITY_DEMO_DATA.excursionsComparison));
+  if (!d.checklist || typeof d.checklist !== "object") d.checklist = cloneData(CITY_DEMO_DATA.checklist);
+  return d;
+}
+
+function esc(str) { return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function mapsUrl(q) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`; }
+function routeUrl(stops) {
+  const locs = (stops || []).map(s => s.location || s.name).filter(Boolean);
+  if (!locs.length) return "#";
+  if (locs.length === 1) return mapsUrl(locs[0]);
+  const wp = locs.slice(1, -1).map(encodeURIComponent).join("|");
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(locs[0])}&destination=${encodeURIComponent(locs[locs.length-1])}&travelmode=walking${wp ? "&waypoints=" + wp : ""}`;
+}
+
+function cloneData(val) {
+  try {
+    if (typeof structuredClone === "function") return structuredClone(val);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(val));
+}
+
+const mapInstances = {};
+function cleanupMaps() {
+  for (const id of Object.keys(mapInstances)) {
+    try { mapInstances[id].remove(); } catch (e) {}
+    delete mapInstances[id];
+  }
+}
+let currentRenderedDays = [];
+function initVisibleActiveMaps() {
+  const daysTab = document.getElementById("tab-days");
+  if (!daysTab || !daysTab.classList.contains("active")) return;
+  if (!navigator.onLine || typeof L === "undefined") return;
+  currentRenderedDays.forEach(d => {
+    if (Array.isArray(d.stops) && d.stops.length > 0) {
+      const liveEl = document.getElementById(`live-day-${d.day}`);
+      if (liveEl && liveEl.style.display !== "none" && !mapInstances[`live-day-${d.day}`]) {
+        initActiveMap(`live-day-${d.day}`, d.stops, false);
+      } else if (mapInstances[`live-day-${d.day}`]) {
+        setTimeout(() => mapInstances[`live-day-${d.day}`].invalidateSize(), 80);
+      }
+    }
+  });
+}
+function hashCoords(str) {
+  let h = 0;
+  for (let i = 0; i < (str || "").length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return h;
+}
+function getStopCoords(s, idx, fallbackCenter) {
+  if (typeof s.lat === "number" && typeof s.lng === "number") return [s.lat, s.lng];
+  const loc = (s.location || s.name || "").toLowerCase();
+  const known = {
+    "aeropuerto de málaga": [36.6749, -4.4991],
+    "paseo martiricos": [36.7305, -4.4265],
+    "calle marqués de larios": [36.7199, -4.4214],
+    "calle larios": [36.7199, -4.4214],
+    "plaza de la merced": [36.7236, -4.4176],
+    "teatro romano": [36.7212, -4.4169],
+    "museo picasso": [36.7216, -4.4184],
+    "mercado de atarazanas": [36.7184, -4.4239],
+    "el marisquero": [36.7176, -4.4258],
+    "schiphol": [52.3105, 4.7683],
+    "barbados": [13.0969, -59.6145],
+    "bridgetown": [13.0969, -59.6145],
+    "carlisle bay": [13.0880, -59.6150],
+    "st. maarten": [18.0255, -63.0450],
+    "sint maarten": [18.0425, -63.0548],
+    "philipsburg": [18.0255, -63.0450],
+    "marigot": [18.0675, -63.0828],
+    "maho": [18.0407, -63.1190],
+    "aruba": [12.5211, -69.9683],
+    "oranjestad": [12.5186, -70.0358],
+    "curacao": [12.1084, -68.9335],
+    "curaçao": [12.1084, -68.9335],
+    "willemstad": [12.1084, -68.9335],
+    "bonaire": [12.1500, -68.2747],
+    "kralendijk": [12.1443, -68.2655],
+    "la romana": [18.4273, -68.9728],
+    "saona": [18.1333, -68.7000],
+    "tortola": [18.4207, -64.6400],
+    "road town": [18.4314, -64.6169],
+    "st. lucia": [14.0101, -60.9875],
+    "castries": [14.0101, -60.9875],
+    "grenada": [12.0561, -61.7488],
+    "st. george": [12.0561, -61.7488],
+    "antigua": [17.1175, -61.8456],
+    "martinique": [14.6161, -61.0588],
+    "fort-de-france": [14.6161, -61.0588],
+    "dominica": [15.3017, -61.3881],
+    "roseau": [15.3017, -61.3881],
+    "st. kitts": [17.3026, -62.7177],
+    "basseterre": [17.3026, -62.7177],
+    "cruise terminal": [36.7118, -4.4152],
+    "havenboulevard": [36.7155, -4.4148],
+    "havenstad": [36.7165, -4.4185],
+    "oud stadhuis": [36.7202, -4.4162],
+    "kerkplein": [36.7201, -4.4194],
+    "panoram": [36.7234, -4.4112],
+    "centraal station": [36.7118, -4.4316],
+    "havenpromenade": [36.7162, -4.4141],
+    "havenpoort": [36.7172, -4.4198],
+    "markthal": [36.7184, -4.4239],
+    "stadsstrand": [36.7196, -4.4052],
+    "boulevard": [36.7175, -4.4115],
+    "strandterras": [36.7201, -4.4021],
+    "kasteel": [36.7235, -4.4111],
+    "botanische tuin": [36.7606, -4.4265],
+    "jachthaven": [36.7164, -4.4126],
+    "vuurtoren": [36.7142, -4.4076],
+    "alcazaba": [36.7212, -4.4158],
+    "gibralfaro": [36.7235, -4.4111],
+    "catedral de málaga": [36.7201, -4.4194],
+    "soho": [36.7145, -4.4220],
+    "muelle uno": [36.7165, -4.4125],
+    "centre pompidou": [36.7180, -4.4125],
+    "playa de la malagueta": [36.7196, -4.4052],
+    "jardín botánico": [36.7606, -4.4265],
+    "caminito del rey": [36.9157, -4.7726],
+    "estación maría zambrano": [36.7118, -4.4316],
+    "el chorro": [36.9065, -4.7601],
+    "estación de autobuses": [36.7112, -4.4335],
+    "balcón de europa": [36.7444, -3.8755],
+    "frigiliana": [36.7905, -3.8950],
+    "plaza de la constitución": [36.7205, -4.4216]
+  };
+  for (const k of Object.keys(known)) {
+    if (loc.includes(k)) return known[k];
+  }
+  const base = fallbackCenter || [36.7190, -4.4180];
+  const angle = (idx * 1.15) + ((hashCoords(loc) % 10) * 0.1);
+  const r = 0.004 + (idx % 4) * 0.0022;
+  return [base[0] + Math.sin(angle) * r, base[1] + Math.cos(angle) * r];
+}
+
+function initActiveMap(containerId, stops, isMobile) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (typeof L === "undefined" || !navigator.onLine) {
+    const mapId = containerId.replace(/^live-/, "");
+    const svgEl = document.getElementById(`svg-${mapId}`);
+    const lblEl = document.getElementById(`lbl-${mapId}`);
+    if (svgEl) {
+      el.style.display = "none";
+      svgEl.style.display = "block";
+      if (lblEl) lblEl.textContent = "Offline snapshot (SVG — kaartbibliotheek niet geladen)";
+      const wrap = el.closest("[data-map-wrap]");
+      if (wrap) wrap.querySelectorAll(".map-toggle-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "svg"));
+      return;
+    }
+    el.innerHTML = `<div style="padding:18px;text-align:center;font-size:0.8rem;color:#64748b;">📡 Actieve kaart niet beschikbaar zonder internetverbinding. Gebruik de offline snapshot.</div>`;
+    return;
+  }
+  if (mapInstances[containerId]) {
+    mapInstances[containerId].remove();
+    delete mapInstances[containerId];
+  }
+  el.innerHTML = "";
+  const map = L.map(containerId, { zoomControl: true, scrollWheelZoom: !isMobile });
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  const coords = [];
+  (stops || []).forEach((s, idx) => {
+    const dayRef = (tripData.days || []).find(d => Array.isArray(d.stops) && d.stops.includes(s));
+    const dayFallback = dayRef ? getStopCoords({ location: dayRef.title, name: dayRef.title }, 0, [36.7190, -4.4180]) : [36.7190, -4.4180];
+    const ll = getStopCoords(s, idx, dayFallback);
+    coords.push(ll);
+    const markerColor = idx === 0 ? "#0d9488" : (idx === stops.length - 1 ? "#b45309" : "#0f4c81");
+    const icon = L.divIcon({
+      className: "custom-num-pin",
+      html: `<div style="width:24px;height:24px;border-radius:50%;background:${markerColor};color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35);">${idx + 1}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+    const popupHtml = `<strong>${idx + 1}. ${esc(s.name)}</strong>${s.time ? `<br><span style="color:#0f4c81;font-weight:700;">${esc(s.time)}</span>` : ""}${s.details ? `<br>${esc(s.details)}` : ""}`;
+    L.marker(ll, { icon }).addTo(map).bindPopup(popupHtml);
+  });
+
+  if (coords.length > 1) {
+    L.polyline(coords, { color: "#0f4c81", weight: 3.5, dashArray: "6,6", opacity: 0.9 }).addTo(map);
+    map.fitBounds(coords, { padding: [26, 26], maxZoom: 15 });
+  } else if (coords.length === 1) {
+    map.setView(coords[0], 14);
+  }
+  mapInstances[containerId] = map;
+  setTimeout(() => map.invalidateSize(), 120);
+}
+
+function buildMapBlock(mapId, stops, isMobile, defaultActive) {
+  const showActive = defaultActive && navigator.onLine;
+  const rUrl = (stops && stops.length) ? routeUrl(stops) : "#";
+  return `<div class="mini-map-wrap" data-map-wrap="${mapId}">
+    <div class="map-toolbar">
+      <span><strong>${(stops || []).length} stops</strong> • <span id="lbl-${mapId}">${showActive ? "Actieve kaart (OpenStreetMap)" : "Offline snapshot (SVG)"}</span></span>
+      <div class="map-toggle-group">
+        <button type="button" class="map-toggle-btn ${showActive ? "active" : ""}" data-map-toggle="${mapId}" data-mode="live">🗺️ Actief</button>
+        <button type="button" class="map-toggle-btn ${!showActive ? "active" : ""}" data-map-toggle="${mapId}" data-mode="svg">📄 Snapshot</button>
+      </div>
+    </div>
+    <div id="live-${mapId}" class="active-map-box ${isMobile ? "mob" : ""}" style="display:${showActive ? "block" : "none"};"></div>
+    <div id="svg-${mapId}" style="display:${showActive ? "none" : "block"};">${buildSvg(stops)}</div>
+    <div class="map-actions">
+      <span style="color:var(--muted); font-size:0.73rem;">${isMobile ? "Offline-vriendelijke snapshot standaard" : "Zoom, sleep &amp; klik op markers"}</span>
+      <a href="${rUrl}" target="_blank" rel="noopener">🗺️ Dagroute in Maps →</a>
+    </div>
+  </div>`;
+}
+
+function updateNetworkStatus() {
+  const online = navigator.onLine;
+  document.body.classList.toggle("is-offline", !online);
+  const pill = document.getElementById("net-pill");
+  pill.className = "status-pill " + (online ? "online" : "offline");
+  document.getElementById("net-text").textContent = online ? "Online" : "Offline";
+  if (online) {
+    if (typeof initVisibleActiveMaps === "function") initVisibleActiveMaps();
+    if (typeof initVisibleExcursionMaps === "function") initVisibleExcursionMaps();
+  }
+}
+window.addEventListener("online", updateNetworkStatus);
+window.addEventListener("offline", updateNetworkStatus);
+
+function buildSvg(stops) {
+  const list = (stops || []).slice(0, 7);
+  if (!list.length) return "";
+  const w = 360, h = 92, pad = 28;
+  const pts = list.map((s, i) => {
+    const t = list.length === 1 ? 0.5 : i / (list.length - 1);
+    const x = Math.round(pad + t * (w - pad * 2));
+    const y = Math.round(46 + (list.length === 1 ? 0 : (i % 2 === 0 ? -15 : 15)));
+    return { x, y, n: i + 1, name: (s.name || "").slice(0, 20) };
+  });
+  const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}">
+    <path d="${d}" fill="none" stroke="#0f4c81" stroke-width="2.5" stroke-dasharray="4,3"/>
+    ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="10" fill="${p.n===1?"#0d9488":(p.n===pts.length?"#b45309":"#0f4c81")}" stroke="#fff" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${p.n}</text>
+      <text x="${p.x}" y="${p.y<46?p.y-14:p.y+21}" text-anchor="middle" font-size="7.5" fill="#334155">${esc(p.name)}</text>`).join("")}
+  </svg>`;
+}
+
+function getSelectedIntakeInterests() {
+  const checked = Array.from(document.querySelectorAll('input[name="d-interest"]:checked')).map(el => el.value);
+  const extra = document.getElementById("d-interest-extra")?.value.trim() || "";
+  return { checked, extra };
+}
+
+function getSelectedNewTripInterests() {
+  return Array.from(document.querySelectorAll('input[name="new-interest"]:checked')).map(el => el.value);
+}
+
+function buildCruiseDiscoveryPrompt() {
+  const pax = document.getElementById("d-pax").value;
+  const duration = document.getElementById("d-duration").value;
+  const period = document.getElementById("d-period").value;
+  const budget = document.getElementById("d-budget").value;
+  const region = document.getElementById("d-region").value;
+  const weather = document.getElementById("d-weather").value;
+  const airports = document.getElementById("d-airports").value;
+  const agency = document.getElementById("d-agency").value;
+  const lines = document.getElementById("d-lines").value;
+  const cabin = document.getElementById("d-cabin").value;
+  const excursions = document.getElementById("d-excursions").value;
+  const { checked, extra } = getSelectedIntakeInterests();
+  const interestsSummary = checked.length ? checked.join(", ") : "Gevarieerd aanbod";
+  const prehotel = document.getElementById("d-prehotel").checked ? "Ja, 1 nacht pre-cruise hotel inbegrepen." : "Geen pre-cruise hotel vereist.";
+  const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
+
+  return `Acteer als ervaren cruise-reisadviseur en maak daarna direct een importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.6.0 Pro.
+
+=== 1. BASIS ===
+- Reistype: Cruise
+- Gezelschap: ${pax}
+- Reisduur: ${duration}
+- Periode / Data: ${period}
+- Budgetindicatie: ${budget}
+
+=== 2. ROUTE & VLUCHT ===
+- Regio / Route: ${region}
+- Weervoorkeur: ${weather}
+- Vertrekluchthavens: ${airports}
+- Boekingszekerheid: ${agency}
+- Pre-cruise overnachting: ${prehotel}
+
+=== 3. INTERESSES, SCHIP, HUT & STIJL ===
+- Interesses & activiteitentypes: ${interestsSummary}
+- Extra interesse-toelichting: ${extra || "Geen"}
+- Rederijen / Sfeer: ${lines}
+- Huteisen: ${cabin}
+- Excursies aan wal: ${excursions}
+- Plan B: ${planb}
+- Opmerkingen / Bijzonderheden: ${document.getElementById("d-notes")?.value.trim() || "Geen"}
+
+=== 4. GEWENSTE OUTPUT ===
+1. Geef eerst een compacte vergelijking van de 2-3 best passende routes/schepen (met actuele vaardata, vertrekhaven, verwachte temperatuur en geschatte pakketprijs), afgestemd op de geselecteerde interesses (${interestsSummary}).
+2. CRUISE-EXCURSIES (STANDAARDREGEL):
+- Lever bij cruises altijd minimaal een Top 5 excursies (per haven of per cruise; meer mag als er meer relevante opties zijn).
+- Geef per excursie minimaal:
+  - titel en korte omschrijving
+  - type ("zelfstandig" te voet/OV/taxi, "lokaal/privé" of "rederij")
+  - geschatte duur en indicatie van inspanning/toegankelijkheid
+  - praktische tip en een alternatief bij slecht weer
+3. Geef daarna voor de beste optie een geldig JSON-object in exact dit schema:
+{ "type": "cruise", "meta": { "title", "subtitle", "checkedDate", "travelers", "pace", "interests", "interestsList", "accommodation", "transport", "currency", "weather", "totalBudgetNote" }, "sights": [ { "name", "address", "note" } ], "food": [ { "name", "address", "note" } ], "sources": [ { "label", "url" } ], "excursionsComparison": [ { "rank", "title", "rec", "recMeta", "diy", "diyMeta", "diff", "verdict", "verdictNote" } ], "checklist": { "Documenten & Geld": [], "Kleding & Schoenen": [], "Elektronica": [], "Gezondheid & Overig": [] }, "days": [ { "day", "date", "title", "distance", "cost", "summary", "planB", "stops": [ { "time", "name", "location", "details", "cost" } ] } ] }`;
+}
+
+function buildCityDiscoveryPrompt() {
+  const pax = document.getElementById("d-pax").value;
+  const duration = document.getElementById("d-duration").value;
+  const period = document.getElementById("d-period").value;
+  const budget = document.getElementById("d-budget").value;
+  const region = document.getElementById("d-region").value;
+  const weather = document.getElementById("d-weather").value;
+  const airports = document.getElementById("d-airports").value;
+  const agency = document.getElementById("d-agency").value;
+  const stayLocation = document.getElementById("d-stay-location")?.value.trim() || "Centrum / nader te bepalen";
+  const lines = document.getElementById("d-lines").value;
+  const cabin = document.getElementById("d-cabin").value;
+  const excursions = document.getElementById("d-excursions").value;
+  const { checked, extra } = getSelectedIntakeInterests();
+  const interestsSummary = checked.length ? checked.join(", ") : "Gevarieerd programma (wandelen, natuur, musea, eten)";
+  const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
+
+  return `Acteer als ervaren stedentrip-reisadviseur en maak een compleet, importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.6.0 Pro.
+
+=== 1. BASIS ===
+- Reistype: Stedentrip
+- Gezelschap: ${pax}
+- Reisduur: ${duration}
+- Periode / Data: ${period}
+- Budgetindicatie: ${budget}
+
+=== 2. BESTEMMING & VERVOER ===
+- Bestemming: ${region}
+- Weervoorkeur: ${weather}
+- Vertrekluchthavens: ${airports}
+- Boekingszekerheid: ${agency}
+
+=== 3. INTERESSES, VERBLIJF & STIJL ===
+- Interesses & activiteitentypes: ${interestsSummary}
+- Extra interesse-toelichting: ${extra || "Geen"}
+- Hotel / gebied van het verblijf (startpunt routes & excursies): ${stayLocation}
+- Accommodatievoorkeur: ${lines}
+- Kamer/ligging: ${cabin}
+- Tempo & verkenning: ${excursions}
+- Plan B: ${planb}
+- Opmerkingen / Bijzonderheden: ${document.getElementById("d-notes")?.value.trim() || "Geen"}
+
+=== 4. GEWENSTE OUTPUT ===
+Stem de dagroutes, stops, tips en excursievergelijking duidelijk af op de geselecteerde interesses (${interestsSummary}). Geef een geldig JSON-object terug in exact dit schema, met gecontroleerde openingstijden, officiële URLs en duidelijke Google Maps-locatienamen:
+{ "type": "city", "meta": { "title", "subtitle", "checkedDate", "travelers", "pace", "interests", "interestsList", "accommodation", "transport", "currency", "weather", "totalBudgetNote" }, "sights": [ { "name", "address", "note" } ], "food": [ { "name", "address", "note" } ], "sources": [ { "label", "url" } ], "excursionsComparison": [ { "rank", "title", "rec", "recMeta", "diy", "diyMeta", "diff", "verdict", "verdictNote" } ], "checklist": { "Documenten & Geld": [], "Kleding & Schoenen": [], "Elektronica": [], "Gezondheid & Overig": [] }, "days": [ { "day", "date", "title", "distance", "cost", "summary", "planB", "stops": [ { "time", "name", "location", "details", "cost" } ] } ] }`;
+}
+
+function goWizardStep(stepNum) {
+  document.querySelectorAll(".wizard-step-btn").forEach(b => b.classList.toggle("active", b.dataset.step === String(stepNum)));
+  document.querySelectorAll(".wizard-pane").forEach(p => p.classList.toggle("active", p.id === `wp-${stepNum}`));
+}
+document.querySelectorAll(".wizard-step-btn").forEach(b => {
+  b.addEventListener("click", () => goWizardStep(b.dataset.step));
+});
+
+document.getElementById("btn-interests-all")?.addEventListener("click", () => {
+  document.querySelectorAll('input[name="d-interest"]').forEach(cb => { cb.checked = true; });
+});
+document.getElementById("btn-interests-none")?.addEventListener("click", () => {
+  document.querySelectorAll('input[name="d-interest"]').forEach(cb => { cb.checked = false; });
+});
+
+function parseTripDateNL(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+  const m1 = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (m1) return new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1]));
+  const m2 = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]));
+  return null;
+}
+
+function renderLiveArrivalInfo() {
+  const container = document.getElementById("live-arrival-info");
+  if (!container) return;
+  const firstDayDate = parseTripDateNL(tripData.days?.[0]?.date) || parseTripDateNL(tripData.meta?.subtitle);
+  if (!firstDayDate) { container.innerHTML = ""; return; }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((firstDayDate - today) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0 || diffDays > 14) { container.innerHTML = ""; return; }
+
+  const m = tripData.meta || {};
+  const isCruise = tripData.type === "cruise";
+  const countdownText = diffDays === 0 ? "Vandaag is je aankomstdag!" : `Nog ${diffDays} ${diffDays === 1 ? "dag" : "dagen"} tot aankomst`;
+  const firstStop = tripData.days?.[0]?.stops?.[0] || { name: m.title || "Bestemming", location: m.title || "" };
+  const coords = getStopCoords(firstStop, 0);
+  const srcLinks = (tripData.sources || []).slice(0, 3).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="margin-right:8px; font-size:0.78rem;">${esc(s.label)} ↗</a>`).join("");
+  const allAboardNote = isCruise ? tripData.days?.find(d => d.allAboard) : null;
+
+  container.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--accent); background:linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0; color:#0f766e;">⚡ Actuele reisinformatie (binnen 14 dagen)</h2>
+        <span class="badge">${esc(countdownText)}</span>
+      </div>
+      <div class="info-item"><strong>Actueel weer (${esc(firstDayDate.toLocaleDateString("nl-NL"))})</strong><span id="live-weather-text">${navigator.onLine ? "Actueel weer ophalen..." : esc(m.weather || "Offline — zie weerverwachting hierboven.")}</span></div>
+      <div class="info-item"><strong>Status &amp; controle</strong>Laatst gecontroleerd: ${esc(m.checkedDate || "-")} • Verbinding: ${navigator.onLine ? "Online" : "Offline"}</div>
+      ${allAboardNote ? `<div class="info-item"><strong>Cruise boordtijd-check</strong>Eerstvolgende all-aboard tijd: Dag ${esc(allAboardNote.day)} om ${esc(allAboardNote.allAboard)}</div>` : ""}
+      ${srcLinks ? `<div class="info-item"><strong>Actuele bronnen</strong>${srcLinks}</div>` : ""}
+    </div>
+  `;
+
+  if (navigator.onLine && Array.isArray(coords) && coords.length === 2) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords[0])}&longitude=${encodeURIComponent(coords[1])}&current=temperature_2m,wind_speed_10m,weather_code&timezone=auto`;
+    fetch(url)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        const el = document.getElementById("live-weather-text");
+        if (!el || !data?.current) return;
+        const temp = Math.round(data.current.temperature_2m);
+        const wind = Math.round(data.current.wind_speed_10m);
+        el.textContent = `${temp} °C • Wind ${wind} km/u (live via Open-Meteo) — verwachting: ${m.weather || "-"}`;
+      })
+      .catch(() => {
+        const el = document.getElementById("live-weather-text");
+        if (el) el.textContent = `${m.weather || "-"} (live weer tijdelijk niet bereikbaar)`;
+      });
+  }
+}
+
+function renderAll() {
+  tripData = normalizeTripData(tripData);
+  const m = tripData.meta || {};
+  document.title = `${m.title || 'Reisplanner'} — Mobiel v7.6.0`;
+  document.getElementById("trip-title").textContent = m.title || "Reisplanner Mobiel";
+  const appVersion = "v7.6.0 Pro";
+  const badgeEl = document.getElementById("app-version-badge");
+  if (badgeEl) badgeEl.textContent = appVersion;
+  document.getElementById("trip-subtitle").textContent = `${appVersion} • ${m.subtitle || ""} • Gecontroleerd: ${m.checkedDate || "-"}`;
+
+  const isCruise = tripData.type === "cruise";
+  document.getElementById("mode-city").classList.toggle("active", !isCruise);
+  document.getElementById("mode-cruise").classList.toggle("active", isCruise);
+
+  const navExcBtn = document.getElementById("nav-btn-excursions");
+  const bottomNav = document.querySelector("nav.bottom-nav");
+  if (navExcBtn) navExcBtn.style.display = isCruise ? "none" : "flex";
+  if (bottomNav) bottomNav.classList.toggle("has-excursions", !isCruise);
+  const excPanel = document.getElementById("tab-excursions");
+  if (isCruise && excPanel && excPanel.classList.contains("active")) {
+    switchTab("days");
+  }
+
+  const dayCount = (tripData.days || []).length;
+  const stopCount = (tripData.days || []).reduce((a, d) => a + (d.stops?.length || 0), 0);
+
+  document.getElementById("kpi-grid").innerHTML = [
+    ["Dagen", dayCount], ["Stops", stopCount],
+    ["Type", isCruise ? "Cruise" : "Stedentrip"], ["Tempo", m.pace || "-"]
+  ].map(([l, v]) => `<div class="kpi${l === "Tempo" ? " kpi-tempo" : ""}"><div class="label">${l}</div><div class="value">${esc(v)}</div></div>`).join("");
+
+  document.getElementById("overview-details").innerHTML = `
+    <div class="info-item"><strong>Interesses &amp; Focus</strong>${esc(m.interests || "-")}</div>
+    <div class="info-item"><strong>${isCruise ? "Hut / Schip" : "Verblijf"}</strong>${esc(m.accommodation || "-")}</div>
+    <div class="info-item"><strong>Vervoer</strong>${esc(m.transport || "-")}</div>
+    <div class="info-item"><strong>Weer</strong>${esc(m.weather || "-")}</div>
+    <div class="info-item"><strong>Budget &amp; Valuta</strong>${esc(m.currency || "EUR (€)")} — ${esc(m.totalBudgetNote || "-")}</div>
+  `;
+
+  document.getElementById("quick-days").innerHTML = (tripData.days || []).map(d => `
+    <button type="button" class="btn quick-day-btn" data-day="${d.day}" style="justify-content:space-between; font-weight:600;">
+      <span><strong>D${d.day}</strong> ${esc(d.title)}</span>
+      <span style="color:var(--muted); font-size:0.78rem;">${esc(d.date)} →</span>
+    </button>
+  `).join("");
+  document.querySelectorAll(".quick-day-btn").forEach(btn => {
+    btn.addEventListener("click", () => { selectedDay = String(btn.dataset.day); renderAll(); switchTab("days"); });
+  });
+
+  const strip = document.getElementById("day-strip");
+  strip.innerHTML = `<button type="button" class="day-chip ${selectedDay==='all'?'active':''}" data-day="all">Alle</button>` +
+    (tripData.days || []).map(d => `<button type="button" class="day-chip ${selectedDay===String(d.day)?'active':''}" data-day="${d.day}">D${d.day}</button>`).join("");
+  strip.querySelectorAll(".day-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedDay = btn.dataset.day;
+      strip.querySelectorAll(".day-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderDays();
+      renderExcursionsTab();
+    });
+  });
+
+  document.getElementById("sights-list").innerHTML = (tripData.sights || []).map(s => `
+    <div class="stop-card"><div class="stop-name">${esc(s.name)}</div><div class="stop-details">${esc(s.address || "")} ${s.note ? "— " + esc(s.note) : ""}</div>
+    <a class="stop-link" href="${mapsUrl((s.name || "") + ", " + (s.address || ""))}" target="_blank" rel="noopener">📍 Google Maps</a></div>
+  `).join("") || `<div class="stop-card"><div class="stop-details">Nog geen items.</div></div>`;
+
+  document.getElementById("food-list").innerHTML = (tripData.food || []).map(f => `
+    <div class="stop-card"><div class="stop-name">${esc(f.name)}</div><div class="stop-details">${esc(f.address || "")} ${f.note ? "— " + esc(f.note) : ""}</div>
+    <a class="stop-link" href="${mapsUrl((f.name || "") + ", " + (f.address || ""))}" target="_blank" rel="noopener">📍 Google Maps</a></div>
+  `).join("") || `<div class="stop-card"><div class="stop-details">Nog geen items.</div></div>`;
+
+  document.getElementById("sources-list").innerHTML = (tripData.sources || []).map(src => `
+    <a class="stop-card" href="${esc(src.url)}" target="_blank" rel="noopener" style="display:flex; justify-content:space-between; align-items:center;">
+      <span>${esc(src.label)}</span><span>↗</span>
+    </a>
+  `).join("") || `<div class="stop-card"><div class="stop-details">Nog geen bronnen.</div></div>`;
+  renderSavedTripsList();
+  renderDays();
+  renderExcursionsTab();
+  renderChecklist();
+  renderLiveArrivalInfo();
+  document.getElementById("json-editor").value = JSON.stringify(tripData, null, 2);
+}
+
+function renderSavedTripsList() {
+  const listEl = document.getElementById("saved-trips-list");
+  const ids = Object.keys(tripsMap).filter(id => planFilter === "all" || tripsMap[id].type === planFilter);
+  listEl.innerHTML = ids.map(id => {
+    const t = tripsMap[id];
+    const isCurrent = id === tripData.id;
+    return `
+      <div class="trip-row ${isCurrent ? "active" : ""}">
+        <div>
+          <div class="trip-row-title">${t.type === "cruise" ? "🚢" : "🏙️"} ${esc(t.meta?.title || "Naamloze trip")}</div>
+          <div class="trip-row-sub">${esc(t.meta?.subtitle || "")} • ${(t.days||[]).length} dagen</div>
+        </div>
+        <div class="trip-row-actions">
+          <button type="button" class="btn btn-sm ${isCurrent ? "btn-primary" : ""}" data-open-trip="${esc(id)}">${isCurrent ? "Actief" : "Open"}</button>
+          ${ids.length > 1 ? `<button type="button" class="btn btn-sm btn-danger" data-del-trip="${esc(id)}">✕</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+  listEl.querySelectorAll("[data-open-trip]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.openTrip;
+      if (!tripsMap[id]) return;
+      tripData = tripsMap[id]; activeTripId = id; selectedDay = "all";
+      localStorage.setItem(ACTIVE_KEY, activeTripId); renderAll();
+      document.getElementById("trip-status").textContent = `✅ Geopend: ${tripData.meta?.title || ""}`;
+    });
+  });
+  listEl.querySelectorAll("[data-del-trip]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.delTrip;
+      if (!tripsMap[id] || Object.keys(tripsMap).length <= 1) return;
+      delete tripsMap[id]; localStorage.setItem(TRIPS_KEY, JSON.stringify(tripsMap));
+      if (activeTripId === id) { activeTripId = Object.keys(tripsMap)[0]; tripData = tripsMap[activeTripId]; localStorage.setItem(ACTIVE_KEY, activeTripId); }
+      selectedDay = "all"; renderAll();
+    });
+  });
+}
+
+function normLocText(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const PLACE_GROUPS = [
+  ["aruba", "oranjestad", "palm beach", "eagle beach", "arikok", "san nicolas"],
+  ["curacao", "willemstad", "punda", "otrobanda", "mambo", "jan thiel", "westpunt", "harem", "christoffel"],
+  ["bonaire", "kralendijk", "klein bonaire", "rincon", "lac bay", "washington slagbaai"],
+  ["st maarten", "sint maarten", "saint martin", "philipsburg", "marigot", "maho", "great bay"],
+  ["barbados", "bridgetown", "carlisle bay", "speightstown", "oistins", "chamberlain"],
+  ["la romana", "saona", "altos de chavon", "bayahibe", "punta cana", "dominican"],
+  ["tortola", "road town", "virgin gorda", "the baths", "bvi"],
+  ["st lucia", "castries", "soufriere", "pitons", "rodney bay"],
+  ["grenada", "granada", "st george", "grand anse"],
+  ["antigua", "st john", "nelson dockyard", "english harbour"],
+  ["martinique", "fort-de-france", "les trois-ilets"],
+  ["dominica", "roseau", "trafalgar"],
+  ["st kitts", "basseterre", "brimstone"],
+  ["guadeloupe", "pointe-a-pitre", "basse-terre"],
+  ["trinidad", "tobago", "port of spain", "scarborough"],
+  ["malaga", "alcazaba", "gibralfaro", "picasso", "atarazanas", "caminito", "nerja", "frigiliana", "ronda", "muelle uno", "marques de larios", "paseo martiricos"]
+];
+
+function getLocationGroupsForText(normText) {
+  const t = ` ${normLocText(normText)} `;
+  return PLACE_GROUPS.filter(group =>
+    group.some(k => {
+      const kn = normLocText(k);
+      if (!kn) return false;
+      if (kn.length <= 3) {
+        const re = new RegExp(`(^|[^a-z0-9])${kn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`);
+        return re.test(t);
+      }
+      return t.includes(kn);
+    })
+  );
+}
+
+function getExplicitLocationTokens(exc) {
+  const rawLoc = [exc?.port, exc?.location, exc?.destination, exc?.island, exc?.city].filter(Boolean).join(" ");
+  const norm = normLocText(rawLoc);
+  if (!norm) return [];
+  return norm.split(/\s+/).filter(w => w.length > 2 && !["haven", "stad", "eiland", "centrum", "regio", "kust", "tour", "dagtrip"].includes(w));
+}
+
+function getExcursionLocationLabel(exc, dayObj) {
+  const explicit = [exc?.port, exc?.location, exc?.destination, exc?.island, exc?.city].filter(Boolean).join(", ");
+  if (explicit) return explicit;
+  const titleGroups = getLocationGroupsForText(exc?.title || "");
+  if (titleGroups.length > 0) return titleGroups[0][0].charAt(0).toUpperCase() + titleGroups[0][0].slice(1);
+  const ddText = exc?.diyDetail
+    ? `${exc.diyDetail.transport || ""} ${exc.diyDetail.tips || ""} ${(exc.diyDetail.routeStops || []).map(rs => `${rs.name || ""} ${rs.location || ""}`).join(" ")}`
+    : "";
+  const excText = `${exc?.verdictNote || ""} ${exc?.rec || ""} ${exc?.recMeta || ""} ${exc?.diy || ""} ${exc?.diyMeta || ""} ${ddText}`;
+  const groups = getLocationGroupsForText(excText);
+  if (groups.length > 0) return groups[0][0].charAt(0).toUpperCase() + groups[0][0].slice(1);
+  return dayObj?.title || "";
+}
+
+function excursionMatchesDay(exc, dayObj) {
+  if (!exc || !dayObj) return false;
+  const dayText = normLocText(
+    `${dayObj.title || ""} ${dayObj.date || ""} ${dayObj.summary || ""} ${(dayObj.stops || []).map(s => `${s.name || ""} ${s.location || ""}`).join(" ")}`
+  );
+
+  const explicitTokens = getExplicitLocationTokens(exc);
+  const excGroupsFromExplicit = getLocationGroupsForText(
+    [exc.port, exc.location, exc.destination, exc.island, exc.city].filter(Boolean).join(" ")
+  );
+  if (explicitTokens.length > 0 || excGroupsFromExplicit.length > 0) {
+    const tokenMatch = explicitTokens.some(tok => dayText.includes(tok));
+    const dayGroups = getLocationGroupsForText(dayText);
+    const groupMatch = excGroupsFromExplicit.length > 0 && excGroupsFromExplicit.some(eg => dayGroups.some(dg => dg === eg));
+    if (!tokenMatch && !groupMatch) return false;
+  }
+
+  const ddText = exc.diyDetail
+    ? `${exc.diyDetail.transport || ""} ${exc.diyDetail.tips || ""} ${(exc.diyDetail.routeStops || []).map(rs => `${rs.name || ""} ${rs.location || ""}`).join(" ")}`
+    : "";
+  const excText = normLocText(`${exc.title || ""} ${exc.verdictNote || ""} ${exc.rec || ""} ${exc.recMeta || ""} ${exc.diy || ""} ${exc.diyMeta || ""} ${ddText}`);
+
+  const titleGroups = getLocationGroupsForText(exc.title || "");
+  const excGroups = titleGroups.length > 0 ? titleGroups : getLocationGroupsForText(excText);
+  const dayGroups = getLocationGroupsForText(dayText);
+
+  if (excGroups.length > 0) {
+    if (dayGroups.length === 0) return false;
+    const sharesGroup = excGroups.some(eg => dayGroups.some(dg => dg === eg));
+    if (!sharesGroup) return false;
+  }
+
+  return true;
+}
+
+function initVisibleExcursionMaps() {
+  const excTab = document.getElementById("tab-excursions");
+  if (!excTab || !excTab.classList.contains("active")) return;
+  if (!navigator.onLine || typeof L === "undefined") return;
+  document.querySelectorAll('#tab-excursions details.diy-guide-card[open][data-exc-map]').forEach(det => {
+    const mapId = det.dataset.excMap;
+    const liveEl = document.getElementById(`live-${mapId}`);
+    if (!liveEl || liveEl.style.display === "none") return;
+    if (mapInstances[`live-${mapId}`]) {
+      setTimeout(() => mapInstances[`live-${mapId}`].invalidateSize(), 80);
+    } else if (Array.isArray(window._excTabList)) {
+      const idx = Number(det.dataset.excIdx);
+      const rStops = window._excTabList[idx]?.diyDetail?.routeStops || [];
+      if (rStops.length) initActiveMap(`live-${mapId}`, rStops, true);
+    }
+  });
+}
+
+function renderExcursionsTab() {
+  const container = document.getElementById("excursions-tab-container");
+  if (!container) return;
+  const isCruise = tripData.type === "cruise";
+  if (isCruise) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const merged = [];
+  const byTitle = new Map();
+  const addItem = (item) => {
+    if (!item || !item.title) return;
+    const key = String(item.title).trim().toLowerCase();
+    if (byTitle.has(key)) {
+      const existing = byTitle.get(key);
+      if (!existing.diyDetail && item.diyDetail) existing.diyDetail = cloneData(item.diyDetail);
+      if (!existing.verdictNote && item.verdictNote) existing.verdictNote = item.verdictNote;
+      if (!existing.recMeta && item.recMeta) existing.recMeta = item.recMeta;
+      if (!existing.diyMeta && item.diyMeta) existing.diyMeta = item.diyMeta;
+    } else {
+      const copy = cloneData(item);
+      byTitle.set(key, copy);
+      merged.push(copy);
+    }
+  };
+
+  (tripData.excursionsComparison || []).forEach(addItem);
+  (tripData.days || []).forEach(d => {
+    (d.excursionsComparison || []).forEach(addItem);
+  });
+
+  window._excTabList = merged;
+
+  if (merged.length === 0) {
+    container.innerHTML = `<div class="card"><h2>Excursies</h2><p style="margin:0; font-size:0.86rem; color:var(--muted);">Nog geen excursies beschikbaar voor deze stedentrip.</p></div>`;
+    return;
+  }
+
+  const tableHtml = `
+    <div class="card">
+      <h2>Top ${merged.length} excursies &amp; prijsvergelijking</h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;">Overzicht van de aanbevolen excursies voor <strong>${esc(tripData.meta?.title || "deze stedentrip")}</strong> — los gebundeld buiten de dagplanning.</p>
+      <div class="table-scroll">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Excursie</th>
+              <th>Georganiseerde tour</th>
+              <th>Zelf op excursie</th>
+              <th>Verschil p.p.</th>
+              <th>Zelf te doen?</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${merged.map((r, idx) => {
+              const isDiy = String(r.verdict || "").toLowerCase().includes("diy") || String(r.verdict || "").toLowerCase().includes("zelf");
+              const diyLabel = isDiy ? "Ja — zelf te doen" : "Liever georganiseerd";
+              return `<tr>
+                <td><strong>#${idx + 1}</strong></td>
+                <td><strong>${esc(r.title)}</strong>${r.verdictNote ? `<span class="comp-sub">${esc(r.verdictNote)}</span>` : ""}</td>
+                <td>${esc(r.rec || "-")}${r.recMeta ? `<span class="comp-sub">${esc(r.recMeta)}</span>` : ""}</td>
+                <td>${esc(r.diy || "-")}${r.diyMeta ? `<span class="comp-sub">${esc(r.diyMeta)}</span>` : ""}</td>
+                <td><strong>${esc(r.diff || "-")}</strong></td>
+                <td><span class="comp-pill ${isDiy ? "diy" : "rec"}">${esc(diyLabel)}</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  const withDetails = merged.map((r, idx) => ({ r, idx })).filter(x => x.r.diyDetail);
+  const guidesHtml = withDetails.length > 0 ? `
+    <div class="card">
+      <h2>🗺️ Uitgebreide eigen excursie-gidsen</h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;">Open een excursie voor de routestappen, interactieve kaart (of offline snapshot) en praktische tips.</p>
+      <div class="diy-guides-wrap">
+        ${withDetails.map(({ r, idx }) => {
+          const dd = r.diyDetail;
+          const rStops = Array.isArray(dd.routeStops) ? dd.routeStops : [];
+          const excMapId = `exc-${idx}`;
+          const excMapBlock = rStops.length ? buildMapBlock(excMapId, rStops, true, false) : "";
+          const highlightsHtml = (dd.highlights || []).length ? `<div class="diy-section-title">Wat te doen</div><ul class="diy-list">${dd.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
+          const routeStepsHtml = rStops.length ? `<div class="diy-section-title">Routestappen</div><ol class="diy-list">${rStops.map(s => `<li><strong>${esc(s.name)}</strong> <a href="${mapsUrl(s.location || s.name)}" target="_blank" rel="noopener" style="font-size:0.74rem;">↗</a></li>`).join("")}</ol>` : "";
+          return `<details class="diy-guide-card" data-exc-map="${excMapId}" data-exc-idx="${idx}">
+            <summary class="diy-guide-head"><span>#${idx + 1} ${esc(r.title)} ${dd.duration ? `<span style="font-weight:600; opacity:0.85;">(${esc(dd.duration)})</span>` : ""}</span></summary>
+            <div class="diy-guide-body">
+              <div class="diy-meta-row">
+                ${dd.duration ? `<span class="diy-meta-pill">⏱️ ${esc(dd.duration)}</span>` : ""}
+                ${dd.distance ? `<span class="diy-meta-pill">🚶 ${esc(dd.distance)}</span>` : ""}
+                ${dd.transport ? `<span class="diy-meta-pill">🚌 ${esc(dd.transport)}</span>` : ""}
+              </div>
+              ${excMapBlock}
+              ${routeStepsHtml}
+              ${highlightsHtml}
+              ${dd.tips ? `<div class="diy-tip"><strong>Tip:</strong> ${esc(dd.tips)}</div>` : ""}
+            </div>
+          </details>`;
+        }).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  container.innerHTML = tableHtml + guidesHtml;
+
+  container.querySelectorAll("[data-map-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mapId = btn.dataset.mapToggle;
+      const mode = btn.dataset.mode;
+      const wrap = btn.closest("[data-map-wrap]");
+      if (wrap) wrap.querySelectorAll(".map-toggle-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      const liveEl = document.getElementById(`live-${mapId}`);
+      const svgEl = document.getElementById(`svg-${mapId}`);
+      const lblEl = document.getElementById(`lbl-${mapId}`);
+      if (mode === "live") {
+        if (liveEl) liveEl.style.display = "block";
+        if (svgEl) svgEl.style.display = "none";
+        if (lblEl) lblEl.textContent = "Actieve kaart (OpenStreetMap)";
+        const idx = Number(mapId.replace("exc-", ""));
+        const rStops = window._excTabList?.[idx]?.diyDetail?.routeStops || [];
+        if (rStops.length) initActiveMap(`live-${mapId}`, rStops, true);
+      } else {
+        if (liveEl) liveEl.style.display = "none";
+        if (svgEl) svgEl.style.display = "block";
+        if (lblEl) lblEl.textContent = "Offline snapshot (SVG)";
+      }
+    });
+  });
+
+  container.querySelectorAll("details.diy-guide-card[data-exc-map]").forEach(det => {
+    det.addEventListener("toggle", () => {
+      if (!det.open) return;
+      const mapId = det.dataset.excMap;
+      const liveEl = document.getElementById(`live-${mapId}`);
+      if (!liveEl || liveEl.style.display === "none") return;
+      if (mapInstances[`live-${mapId}`]) {
+        setTimeout(() => mapInstances[`live-${mapId}`].invalidateSize(), 80);
+      } else if (navigator.onLine && typeof L !== "undefined") {
+        const idx = Number(det.dataset.excIdx);
+        const rStops = window._excTabList?.[idx]?.diyDetail?.routeStops || [];
+        if (rStops.length) initActiveMap(`live-${mapId}`, rStops, true);
+      }
+    });
+  });
+}
+
+function renderDays() {
+  const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+  const list = (tripData.days || []).filter(d => {
+    if (selectedDay !== "all" && String(d.day) !== selectedDay) return false;
+    if (!q) return true;
+    return [d.title, d.date, d.summary, d.planB, ...(d.stops || []).map(s => `${s.name} ${s.location} ${s.details}`)].join(" ").toLowerCase().includes(q);
+  });
+  cleanupMaps();
+  currentRenderedDays = list;
+  document.getElementById("days-container").innerHTML = list.map(d => {
+    const hasStops = Array.isArray(d.stops) && d.stops.length > 0;
+    const rUrl = hasStops ? routeUrl(d.stops) : mapsUrl(d.title);
+    const dayMapId = `day-${d.day}`;
+    const mapSection = hasStops ? buildMapBlock(dayMapId, d.stops, false, true) : "";
+    const stopsHtml = hasStops
+      ? `<div class="stop-list">${d.stops.map((s, idx) => `<div class="stop-card"><div class="stop-top"><span class="stop-time">${idx + 1}. ${esc(s.time)}</span>${s.cost ? `<span class="stop-cost">${esc(s.cost)}</span>` : ""}</div><div class="stop-name">${esc(s.name)}</div>${s.details ? `<div class="stop-details">${esc(s.details)}</div>` : ""}<a class="stop-link" href="${esc(s.mapsUrl || mapsUrl(s.location || s.name))}" target="_blank" rel="noopener">📍 ${esc(s.location || s.name)}</a></div>`).join("")}</div>`
+      : "";
+    const isCruiseMode = tripData.type === "cruise" || !!d.allAboard || !!d.boardingTime || !!d.all_aboard;
+    const effectiveAllAboard = d.allAboard || (isCruiseMode && !/inscheping|vertrek|zeedag|vlucht/i.test(`${d.title || ""}`) ? "17:30" : "");
+    const alarmHtml = (isCruiseMode && effectiveAllAboard) ? (() => {
+      const mTime = String(effectiveAllAboard).match(/(\d{1,2}):(\d{2})/);
+      const hh = mTime ? Number(mTime[1]) : 17;
+      const mm = mTime ? Number(mTime[2]) : 30;
+      const buf = Number(d.returnBuffer) || 45;
+      const tot = ((hh || 0) * 60 + (mm || 0) - buf + 1440) % 1440;
+      const backStr = `${String(Math.floor(tot / 60)).padStart(2,"0")}:${String(tot % 60).padStart(2,"0")}`;
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+      const diffMin = Math.round((target - now) / 60000);
+      let countdownStr = "";
+      if (diffMin > 0) {
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        countdownStr = hrs > 0 ? `Nog ${hrs}u ${mins}m tot boordtijd (${esc(effectiveAllAboard)})` : `Nog ${mins} min tot boordtijd (${esc(effectiveAllAboard)})`;
+      } else if (diffMin === 0) {
+        countdownStr = `Nu boordtijd (${esc(effectiveAllAboard)})!`;
+      } else {
+        const absMin = Math.abs(diffMin);
+        const hrs = Math.floor(absMin / 60);
+        const mins = absMin % 60;
+        countdownStr = `Boordtijd (${esc(effectiveAllAboard)}) was ${hrs > 0 ? `${hrs}u ${mins}m` : `${mins} min`} geleden (vandaag-klok)`;
+      }
+      return `<div class="alarm-box"><strong>⏰ Boordtijd &amp; terugkeeralarm:</strong> Alle passagiers aan boord om <strong>${esc(effectiveAllAboard)}</strong> • Advies uiterlijk vertrekken naar kade: <strong>${backStr}</strong> (${buf} min marge).
+        <div class="alarm-countdown">⏳ Aftelklok: ${countdownStr}</div>
+        <div class="alarm-grid">
+          <input type="text" value="${esc(effectiveAllAboard)}" data-aboard-day="${d.day}" placeholder="17:30" aria-label="Boordtijd" />
+          <input type="number" value="${buf}" data-buf-day="${d.day}" min="15" max="180" step="5" aria-label="Marge in minuten" />
+        </div>
+      </div>`;
+    })() : "";
+    const tripCompPool = Array.isArray(tripData.excursionsComparison) ? tripData.excursionsComparison : [];
+    const defaultCompSource = isCruiseMode ? CRUISE_DEMO_DATA.excursionsComparison : CITY_DEMO_DATA.excursionsComparison;
+    const baseComp = tripCompPool.length > 0 ? tripCompPool : cloneData(defaultCompSource);
+    const isPortDay = isCruiseMode && !/inscheping|vertrek|zeedag|vlucht/i.test(`${d.title || ""}`);
+    const origDayComp = Array.isArray(d.excursionsComparison) ? d.excursionsComparison : [];
+    const rawDayComp = origDayComp.filter(item => excursionMatchesDay(item, d));
+    const filteredOutCount = origDayComp.length - rawDayComp.length;
+    let dayCompList = rawDayComp.slice();
+    if ((isPortDay || !isCruiseMode) && dayCompList.length < 5) {
+      const existingTitles = new Set(dayCompList.map(x => String(x.title || "").toLowerCase()));
+      for (const fallbackItem of baseComp) {
+        if (dayCompList.length >= 5) break;
+        if (!excursionMatchesDay(fallbackItem, d)) continue;
+        if (!existingTitles.has(String(fallbackItem.title || "").toLowerCase())) {
+          dayCompList.push({ ...fallbackItem, rank: dayCompList.length + 1 });
+        }
+      }
+    }
+    const locWarningHtml = filteredOutCount > 0
+      ? `<div class="plan-b" style="background:var(--danger-light); border-left-color:var(--danger); margin-top:8px;"><strong>⚠️ Locatiecheck:</strong> ${filteredOutCount} excursie(s) verborgen omdat de plaats/haven niet overeenkomt met <em>${esc(d.title)}</em>.</div>`
+      : "";
+    const dayCompHtml = dayCompList.length > 0 ? `
+      <div class="day-comp-wrap">
+        <div class="day-comp-title">Top ${dayCompList.length} excursies + prijs vs. eigen excursie (Dag ${esc(d.day)})</div>
+        <table class="day-comp-table">
+          <thead><tr><th>Rank</th><th>Excursie</th><th>Cruisemaatschappij (Rederij)</th><th>Zelf op excursie</th><th>Verschil p.p.</th><th>Zelf te doen?</th></tr></thead>
+          <tbody>${dayCompList.map((r, rIdx) => {
+            const isDiy = String(r.verdict || "").toLowerCase().includes("diy") || String(r.verdict || "").toLowerCase().includes("zelf");
+            const diyLabel = isDiy ? "Ja — zelf te doen" : "Liever rederij / voorzichtig";
+            const rankVal = r.rank || (rIdx + 1);
+            return `<tr>
+            <td><strong>#${esc(rankVal)}</strong></td>
+            <td><strong>${esc(r.title)}</strong>${getExcursionLocationLabel(r, d) ? `<span class="comp-sub">📍 ${esc(getExcursionLocationLabel(r, d))}</span>` : ""}${r.verdictNote ? `<span class="comp-sub">${esc(r.verdictNote)}</span>` : ""}</td>
+            <td>${esc(r.rec)}${r.recMeta ? `<span class="comp-sub">${esc(r.recMeta)}</span>` : ""}</td>
+            <td>${esc(r.diy)}${r.diyMeta ? `<span class="comp-sub">${esc(r.diyMeta)}</span>` : ""}</td>
+            <td><strong>${esc(r.diff)}</strong></td>
+            <td><span class="comp-pill ${isDiy ? "diy" : "rec"}">${esc(diyLabel)}</span></td>
+          </tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>` : "";
+    const diyGuidesHtml = (rawDayComp.some(r => r.diyDetail)) ? `
+      <div class="diy-guides-wrap">
+        <div class="diy-section-title" style="margin-top:4px;">🗺️ Uitgebreide eigen excursie-gids (route, kaartje &amp; wat te doen)</div>
+        ${rawDayComp.filter(r => r.diyDetail).map((r, diyIdx) => {
+          const dd = r.diyDetail;
+          const rStops = Array.isArray(dd.routeStops) ? dd.routeStops : [];
+          const diyMapId = `diy-${d.day}-${r.rank}-${diyIdx}`;
+          const diySvg = rStops.length ? buildMapBlock(diyMapId, rStops, false, true) : "";
+          const highlightsHtml = (dd.highlights || []).length ? `<div class="diy-section-title">Wat te doen</div><ul class="diy-list">${dd.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
+          const routeStepsHtml = rStops.length ? `<div class="diy-section-title">Routestappen</div><ol class="diy-list">${rStops.map(s => `<li><strong>${esc(s.name)}</strong> <a href="${mapsUrl(s.location || s.name)}" target="_blank" rel="noopener" style="font-size:0.74rem;">↗</a></li>`).join("")}</ol>` : "";
+          return `<details class="diy-guide-card" data-diy-map="${diyMapId}" data-diy-day="${d.day}" data-diy-rank="${r.rank}">
+            <summary class="diy-guide-head"><span>#${esc(r.rank)} ${esc(r.title)} <span style="font-weight:600; opacity:0.85;">(${esc(dd.duration || "")})</span></span></summary>
+            <div class="diy-guide-body">
+              <div class="diy-meta-row">
+                ${dd.duration ? `<span class="diy-meta-pill">⏱️ ${esc(dd.duration)}</span>` : ""}
+                ${dd.distance ? `<span class="diy-meta-pill">🚶 ${esc(dd.distance)}</span>` : ""}
+                ${dd.transport ? `<span class="diy-meta-pill">🚌 ${esc(dd.transport)}</span>` : ""}
+              </div>
+              ${diySvg}
+              ${routeStepsHtml}
+              ${highlightsHtml}
+              ${dd.tips ? `<div class="diy-tip"><strong>Tip:</strong> ${esc(dd.tips)}</div>` : ""}
+            </div>
+          </details>`;
+        }).join("")}
+      </div>` : "";
+    return `<article class="day-card"><div class="day-head"><h3>Dag ${esc(d.day)}: ${esc(d.title)}</h3><div class="day-meta"><span>📅 ${esc(d.date)}</span>${d.distance ? `<span>🚶 ${esc(d.distance)}</span>` : ""}${effectiveAllAboard ? `<span class="badge" style="background:var(--danger-light);color:var(--danger);">⏰ Aan boord ${esc(effectiveAllAboard)}</span>` : ""}${d.cost ? `<span class="badge">${esc(d.cost)}</span>` : ""}</div></div><div class="day-body">${alarmHtml}${d.summary ? `<p class="day-summary">${esc(d.summary)}</p>` : ""}${mapSection}${stopsHtml}${isCruiseMode ? locWarningHtml : ""}${isCruiseMode ? dayCompHtml : ""}${isCruiseMode ? diyGuidesHtml : ""}${d.planB ? `<div class="plan-b"><strong>Plan B:</strong> ${esc(d.planB)}</div>` : ""}</div></article>`;
+  }).join("") || `<div class="card"><p style="margin:0;">Geen resultaten gevonden.</p></div>`;
+
+  document.querySelectorAll("[data-map-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mapId = btn.dataset.mapToggle;
+      const mode = btn.dataset.mode;
+      const wrap = btn.closest("[data-map-wrap]");
+      if (wrap) wrap.querySelectorAll(".map-toggle-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      const liveEl = document.getElementById(`live-${mapId}`);
+      const svgEl = document.getElementById(`svg-${mapId}`);
+      const lblEl = document.getElementById(`lbl-${mapId}`);
+      if (mode === "live") {
+        if (liveEl) liveEl.style.display = "block";
+        if (svgEl) svgEl.style.display = "none";
+        if (lblEl) lblEl.textContent = "Actieve kaart (OpenStreetMap)";
+        if (mapId.startsWith("diy-")) {
+          const parts = mapId.split("-");
+          const dNum = parts[1];
+          const rankNum = parts[2];
+          const dayObj = (tripData.days || []).find(x => String(x.day) === dNum);
+          const excObj = (dayObj?.excursionsComparison || []).find(x => String(x.rank) === rankNum);
+          const rStops = excObj?.diyDetail?.routeStops || [];
+          if (rStops.length) initActiveMap(`live-${mapId}`, rStops, false);
+        } else {
+          const dNum = mapId.replace("day-", "");
+          const dayObj = (tripData.days || []).find(x => String(x.day) === dNum);
+          if (dayObj && dayObj.stops) initActiveMap(`live-${mapId}`, dayObj.stops, false);
+        }
+      } else {
+        if (liveEl) liveEl.style.display = "none";
+        if (svgEl) svgEl.style.display = "block";
+        if (lblEl) lblEl.textContent = "Offline snapshot (SVG)";
+      }
+    });
+  });
+
+  document.querySelectorAll("details.diy-guide-card[data-diy-map]").forEach(det => {
+    det.addEventListener("toggle", () => {
+      if (!det.open) return;
+      const mapId = det.dataset.diyMap;
+      const liveEl = document.getElementById(`live-${mapId}`);
+      if (!liveEl || liveEl.style.display === "none") return;
+      if (mapInstances[`live-${mapId}`]) {
+        setTimeout(() => mapInstances[`live-${mapId}`].invalidateSize(), 80);
+      } else if (navigator.onLine && typeof L !== "undefined") {
+        const dayObj = (tripData.days || []).find(x => String(x.day) === det.dataset.diyDay);
+        const excObj = (dayObj?.excursionsComparison || []).find(x => String(x.rank) === det.dataset.diyRank);
+        const rStops = excObj?.diyDetail?.routeStops || [];
+        if (rStops.length) initActiveMap(`live-${mapId}`, rStops, false);
+      }
+    });
+  });
+
+  initVisibleActiveMaps();
+}
+
+function renderChecklist() {
+  const cl = tripData.checklist || {};
+  document.getElementById("checklist-container").innerHTML = Object.entries(cl).map(([cat, items]) => `
+    <div class="check-group"><h3>${esc(cat)}</h3>${items.map(item => {
+      const key = `${tripData.id || tripData.type}:${cat}:${item}`;
+      const done = !!checkState[key];
+      return `<label class="check-item ${done ? "done" : ""}"><input type="checkbox" data-k="${encodeURIComponent(key)}" ${done ? "checked" : ""}/><span>${esc(item)}</span></label>`;
+    }).join("")}</div>
+  `).join("");
+  document.querySelectorAll('#checklist-container input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", () => {
+      checkState[decodeURIComponent(cb.dataset.k)] = cb.checked;
+      localStorage.setItem(CHECK_KEY, JSON.stringify(checkState));
+      cb.closest(".check-item").classList.toggle("done", cb.checked);
+    });
+  });
+}
+
+function switchTab(id) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${id}`));
+  window.scrollTo({ top: 0 });
+  if (id === "days") initVisibleActiveMaps();
+  if (id === "excursions") {
+    renderExcursionsTab();
+    initVisibleExcursionMaps();
+  }
+}
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+document.querySelectorAll(".sub-tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".sub-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`sub-${btn.dataset.sub}`).classList.add("active");
+  });
+});
+
+document.getElementById("mode-city").addEventListener("click", () => {
+  if (tripData.type !== "city") {
+    tripData = Object.values(tripsMap).find(t => t.type === "city") || cloneData(CITY_DEMO_DATA);
+    selectedDay = "all"; persistAll(); renderAll();
+  }
+});
+document.getElementById("mode-cruise").addEventListener("click", () => {
+  if (tripData.type !== "cruise") {
+    tripData = Object.values(tripsMap).find(t => t.type === "cruise") || cloneData(CRUISE_DEMO_DATA);
+    selectedDay = "all"; persistAll(); renderAll();
+  }
+});
+
+document.getElementById("btn-build-discovery").addEventListener("click", () => {
+  const isCruise = document.getElementById("d-type").value === "cruise";
+  document.getElementById("discovery-output").value = isCruise ? buildCruiseDiscoveryPrompt() : buildCityDiscoveryPrompt();
+  document.getElementById("discovery-status").textContent = isCruise ? "✅ Cruise 4-staps prompt (incl. interesses) gegenereerd." : "✅ Stedentrip 4-staps prompt (incl. interesses) gegenereerd.";
+});
+document.getElementById("btn-gen-delta").addEventListener("click", () => {
+  const { checked } = getSelectedIntakeInterests();
+  const intLine = checked.length ? `\nGeselecteerde interesses: ${checked.join(", ")}` : "";
+  document.getElementById("discovery-output").value = `Controleer onderstaande reisdata op actuele openingstijden, feestdagen, ticketprijzen en OV-dienstregelingen. Geef alleen een JSON-delta-patch terug met gewijzigde velden plus een bijgewerkte "meta.checkedDate".\n\nHuidige reis: ${tripData.meta?.title || "-"} (${tripData.meta?.subtitle || "-"})${intLine}`;
+  document.getElementById("discovery-status").textContent = "🔄 Update-patch prompt gegenereerd.";
+});
+document.getElementById("btn-go-patch")?.addEventListener("click", () => {
+  document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === "json"));
+  document.querySelectorAll(".sub-panel").forEach(p => p.classList.toggle("active", p.id === "sub-json"));
+  document.getElementById("patch-input")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("btn-copy-discovery").addEventListener("click", async () => {
+  const txt = document.getElementById("discovery-output").value;
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); document.getElementById("discovery-status").textContent = "📋 Gekopieerd naar klembord."; }
+  catch (e) { document.getElementById("discovery-status").textContent = "Selecteer en kopieer de tekst handmatig."; }
+});
+
+document.getElementById("btn-create-trip").addEventListener("click", () => {
+  const type = document.getElementById("new-trip-type").value === "cruise" ? "cruise" : "city";
+  const numDays = Math.max(1, Math.min(30, parseInt(document.getElementById("new-trip-days").value, 10) || 5));
+  const title = document.getElementById("new-trip-title").value.trim() || (type === "cruise" ? `Nieuwe Cruise (${numDays}d)` : `Nieuwe Stedentrip (${numDays}d)`);
+  const datesInput = document.getElementById("new-trip-dates").value.trim() || "Nog te bepalen";
+  const stayInput = document.getElementById("new-trip-stay").value.trim() || (type === "cruise" ? "Balkonhut rustig dek" : "Verblijf centrum");
+  const selectedNewInterests = getSelectedNewTripInterests();
+  const interestsStr = selectedNewInterests.length ? selectedNewInterests.join(", ") : "-";
+  const baseTemplate = type === "cruise" ? CRUISE_DEMO_DATA : CITY_DEMO_DATA;
+  tripData = {
+    id: `${type}-${Date.now()}`, type,
+    meta: {
+      title, subtitle: `${datesInput} • ${numDays} dagen`, checkedDate: new Date().toLocaleDateString("nl-NL"),
+      travelers: "2 personen", pace: "Rustig / Gemiddeld", interests: interestsStr, interestsList: selectedNewInterests,
+      accommodation: stayInput, transport: "-", currency: "EUR (€)", weather: "-", totalBudgetNote: "-"
+    },
+    excursionsComparison: cloneData(baseTemplate.excursionsComparison), sights: cloneData(baseTemplate.sights), food: cloneData(baseTemplate.food),
+    sources: cloneData(baseTemplate.sources), checklist: cloneData(baseTemplate.checklist),
+    days: Array.from({ length: numDays }, (_, i) => ({
+      day: i + 1, date: `Dag ${i + 1}`, title: `Dag ${i + 1} — ${title}`,
+      distance: "", cost: "€ 0,00", summary: "Vul aan via 4-Staps Intake of JSON.", planB: "", stops: []
+    }))
+  };
+  selectedDay = "all"; persistAll(); renderAll();
+  document.getElementById("trip-status").textContent = `✅ Nieuwe trip "${title}" aangemaakt!`;
+});
+
+document.getElementById("btn-apply-patch").addEventListener("click", () => {
+  try {
+    const patch = JSON.parse(document.getElementById("patch-input").value);
+    tripData = normalizeTripData(deepMerge(cloneData(tripData), patch));
+    persistAll(); renderAll();
+    document.getElementById("patch-status").textContent = "✅ Delta-patch toegepast en opgeslagen!";
+  } catch (err) { document.getElementById("patch-status").textContent = `❌ Fout: ${err.message}`; }
+});
+
+document.getElementById("search-input").addEventListener("input", renderDays);
+document.getElementById("btn-clear-search").addEventListener("click", () => { document.getElementById("search-input").value = ""; renderDays(); });
+document.getElementById("btn-print").addEventListener("click", () => window.print());
+document.getElementById("btn-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(tripData, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `${(tripData.meta?.title || "reisplanner").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("json-file-input").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result); parsed.id = parsed.id || `imp-${Date.now()}`;
+      tripData = normalizeTripData(parsed); selectedDay = "all"; persistAll(); renderAll();
+      document.getElementById("json-status").textContent = `✅ "${f.name}" geladen.`;
+    } catch (err) { document.getElementById("json-status").textContent = `❌ Fout: ${err.message}`; }
+  };
+  r.readAsText(f);
+});
+document.getElementById("btn-apply-json").addEventListener("click", () => {
+  try {
+    const parsed = JSON.parse(document.getElementById("json-editor").value);
+    parsed.id = parsed.id || tripData.id || `trip-${Date.now()}`;
+    tripData = normalizeTripData(parsed); selectedDay = "all"; persistAll(); renderAll();
+    document.getElementById("json-status").textContent = "✅ JSON toegepast en opgeslagen.";
+  } catch (err) { document.getElementById("json-status").textContent = `❌ JSON-fout: ${err.message}`; }
+});
+document.getElementById("btn-reset-city").addEventListener("click", () => { tripData = cloneData(CITY_DEMO_DATA); selectedDay = "all"; persistAll(); renderAll(); });
+document.getElementById("btn-reset-cruise").addEventListener("click", () => { tripData = cloneData(CRUISE_DEMO_DATA); selectedDay = "all"; persistAll(); renderAll(); });
+document.getElementById("btn-reset-checks").addEventListener("click", () => { checkState = {}; localStorage.setItem(CHECK_KEY, "{}"); renderChecklist(); });
+document.getElementById("btn-add-check").addEventListener("click", () => {
+  const v = document.getElementById("new-check-item").value.trim(); const c = document.getElementById("new-check-cat").value;
+  if (!v) return;
+  tripData.checklist = tripData.checklist || {}; tripData.checklist[c] = tripData.checklist[c] || [];
+  tripData.checklist[c].push(v); document.getElementById("new-check-item").value = ""; persistAll(); renderChecklist();
+});
+
+document.getElementById("filter-plans-all")?.addEventListener("click", () => { planFilter = "all"; renderSavedTripsList(); });
+document.getElementById("filter-plans-cruise")?.addEventListener("click", () => { planFilter = "cruise"; renderSavedTripsList(); });
+document.getElementById("filter-plans-city")?.addEventListener("click", () => { planFilter = "city"; renderSavedTripsList(); });
+document.getElementById("btn-clear-patch")?.addEventListener("click", () => {
+  document.getElementById("patch-input").value = "";
+  document.getElementById("patch-status").textContent = "Patch-invoerveld leeggemaakt.";
+});
+document.addEventListener("change", (e) => {
+  const ad = e.target.getAttribute?.("data-aboard-day");
+  if (ad) {
+    const dayObj = (tripData.days || []).find(x => String(x.day) === String(ad));
+    if (dayObj) { dayObj.allAboard = e.target.value.trim(); persistAll(); renderDays(); }
+  }
+  const bd = e.target.getAttribute?.("data-buf-day");
+  if (bd) {
+    const dayObj = (tripData.days || []).find(x => String(x.day) === String(bd));
+    if (dayObj) { dayObj.returnBuffer = Math.max(15, Math.min(180, parseInt(e.target.value, 10) || 45)); persistAll(); renderDays(); }
+  }
+});
+
+updateNetworkStatus();
+renderAll();
+
+// === v7.6.0 BUGFIX: Bidirectionele synchronisatie Reisduur <-> Begin- & Einddatum in Intake ===
+(function setupIntakeDateDurationSync() {
+  const durEl = document.getElementById("d-duration");
+  const perEl = document.getElementById("d-period");
+  const noteEl = document.getElementById("intake-date-sync-note");
+  if (!durEl || !perEl) return;
+
+  let syncing = false;
+
+  function parseDateFlexible(token) {
+    if (!token) return null;
+    const t = String(token).trim();
+    let m = t.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (m) {
+      const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      if (dt.getFullYear() === Number(m[3]) && dt.getMonth() === Number(m[2]) - 1 && dt.getDate() === Number(m[1])) return dt;
+    }
+    m = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (m) {
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (dt.getFullYear() === Number(m[1]) && dt.getMonth() === Number(m[2]) - 1 && dt.getDate() === Number(m[3])) return dt;
+    }
+    return null;
+  }
+
+  function formatDateNL(dt) {
+    if (!(dt instanceof Date) || isNaN(dt.getTime())) return "";
+    const dd = String(dt.getDate()).padStart(2, "0");
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const yyyy = String(dt.getFullYear());
+    return `${dd}-${mm}-${yyyy}`;
+  }
+
+  function addDaysUTC(dt, deltaDays) {
+    const utc = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const next = new Date(utc + deltaDays * 86400000);
+    return new Date(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate());
+  }
+
+  function diffInclusiveDays(startDt, endDt) {
+    const u1 = Date.UTC(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+    const u2 = Date.UTC(endDt.getFullYear(), endDt.getMonth(), endDt.getDate());
+    return Math.round((u2 - u1) / 86400000) + 1;
+  }
+
+  function extractDatesFromPeriod(str) {
+    if (!str) return [];
+    const matches = [];
+    const re = /(\d{1,4}[-/]\d{1,2}[-/]\d{2,4})/g;
+    let match;
+    while ((match = re.exec(str)) !== null) {
+      const parsed = parseDateFlexible(match[1]);
+      if (parsed) matches.push({ dt: parsed, raw: match[1] });
+    }
+    return matches;
+  }
+
+  function parseDurationDays(str) {
+    if (!str) return null;
+    const m = String(str).match(/(\d{1,3})/);
+    if (!m) return null;
+    const n = parseInt(m[1], 10);
+    return (Number.isFinite(n) && n >= 1 && n <= 365) ? n : null;
+  }
+
+  function syncFromPeriod() {
+    if (syncing) return;
+    const dates = extractDatesFromPeriod(perEl.value);
+    if (dates.length >= 2) {
+      const startDt = dates[0].dt;
+      const endDt = dates[dates.length - 1].dt;
+      const days = diffInclusiveDays(startDt, endDt);
+      if (days >= 1) {
+        syncing = true;
+        durEl.value = `${days} ${days === 1 ? "dag" : "dagen"}`;
+        if (noteEl) noteEl.textContent = `📅 Berekeningsduur: ${days} ${days === 1 ? "dag" : "dagen"} (${formatDateNL(startDt)} t/m ${formatDateNL(endDt)}).`;
+        syncing = false;
+      } else if (noteEl) {
+        noteEl.textContent = "⚠️ Einddatum ligt vóór de begindatum.";
+      }
+    }
+  }
+
+  function syncFromDuration() {
+    if (syncing) return;
+    const days = parseDurationDays(durEl.value);
+    if (!days) return;
+    const dates = extractDatesFromPeriod(perEl.value);
+    const startDt = dates.length >= 1 ? dates[0].dt : new Date();
+    const endDt = addDaysUTC(startDt, days - 1);
+    syncing = true;
+    const formattedDuration = `${days} ${days === 1 ? "dag" : "dagen"}`;
+    if (durEl.value.trim() !== formattedDuration) durEl.value = formattedDuration;
+    perEl.value = `${formatDateNL(startDt)} t/m ${formatDateNL(endDt)}`;
+    if (noteEl) noteEl.textContent = `📅 Einddatum automatisch berekend: ${formatDateNL(startDt)} t/m ${formatDateNL(endDt)} (${formattedDuration}).`;
+    syncing = false;
+  }
+
+  durEl.addEventListener("change", syncFromDuration);
+  durEl.addEventListener("blur", syncFromDuration);
+  perEl.addEventListener("change", syncFromPeriod);
+  perEl.addEventListener("blur", syncFromPeriod);
+
+  // Initialiseer bij laden indien beide of begin+eind al aanwezig zijn
+  const initialDates = extractDatesFromPeriod(perEl.value);
+  if (initialDates.length >= 2) {
+    syncFromPeriod();
+  }
+})();
+
+// === v7.6.0 ENHANCEMENT: Weer- & excursies-update (automatisch bij online laden + handmatige Refresh-knop) ===
+function weatherCodeToNL(code) {
+  const c = Number(code);
+  if (c === 0) return "Helder / zonnig";
+  if (c === 1) return "Overwegend zonnig";
+  if (c === 2) return "Halfbewolkt";
+  if (c === 3) return "Bewolkt";
+  if (c === 45 || c === 48) return "Mistig";
+  if (c >= 51 && c <= 57) return "Motregen";
+  if (c >= 61 && c <= 67) return "Regen";
+  if (c >= 71 && c <= 77) return "Sneeuw";
+  if (c >= 80 && c <= 82) return "Buien";
+  if (c >= 95) return "Onweer";
+  return "Wisselvallig";
+}
+
+async function resolveTripCoordinates() {
+  const firstStop = tripData.days?.[0]?.stops?.[0] || { name: tripData.meta?.title || "", location: tripData.meta?.title || "" };
+  const knownCoords = getStopCoords(firstStop, 0, null);
+  const queryText = (tripData.meta?.title || "")
+    .replace(/—.*$/, "")
+    .replace(/cruise-plan:\s*/i, "")
+    .trim();
+
+  if (queryText && navigator.onLine) {
+    try {
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(queryText)}&count=1&language=nl&format=json`;
+      const res = await fetch(geoUrl);
+      if (res.ok) {
+        const gData = await res.json();
+        const hit = gData?.results?.[0];
+        if (hit && typeof hit.latitude === "number" && typeof hit.longitude === "number") {
+          return { lat: hit.latitude, lng: hit.longitude, label: hit.name || queryText };
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (Array.isArray(knownCoords) && knownCoords.length === 2) {
+    return { lat: knownCoords[0], lng: knownCoords[1], label: firstStop.location || firstStop.name || queryText || "Bestemming" };
+  }
+  return null;
+}
+
+function refreshExcursionsData() {
+  const isCruise = tripData.type === "cruise";
+  const fallbackPool = isCruise ? CRUISE_DEMO_DATA.excursionsComparison : CITY_DEMO_DATA.excursionsComparison;
+  const existingTripPool = Array.isArray(tripData.excursionsComparison) ? tripData.excursionsComparison : [];
+  const merged = [];
+  const seen = new Set();
+
+  const pushUnique = (item) => {
+    if (!item || !item.title) return;
+    const key = String(item.title).trim().toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(cloneData(item));
+  };
+
+  existingTripPool.forEach(pushUnique);
+  (tripData.days || []).forEach(d => {
+    if (Array.isArray(d.excursionsComparison)) {
+      d.excursionsComparison.forEach(pushUnique);
+    }
+  });
+  fallbackPool.forEach(pushUnique);
+
+  tripData.excursionsComparison = merged;
+
+  (tripData.days || []).forEach(d => {
+    const isPortDay = !isCruise || !/inscheping|vertrek|zeedag|vlucht/i.test(`${d.title || ""}`);
+    if (!isPortDay) return;
+    const currentDayList = Array.isArray(d.excursionsComparison) ? d.excursionsComparison.filter(x => excursionMatchesDay(x, d)) : [];
+    const daySeen = new Set(currentDayList.map(x => String(x.title || "").trim().toLowerCase()));
+    for (const cand of merged) {
+      if (currentDayList.length >= 5) break;
+      if (!excursionMatchesDay(cand, d)) continue;
+      const k = String(cand.title || "").trim().toLowerCase();
+      if (!daySeen.has(k)) {
+        daySeen.add(k);
+        currentDayList.push({ ...cloneData(cand), rank: currentDayList.length + 1 });
+      }
+    }
+    if (currentDayList.length > 0) {
+      d.excursionsComparison = currentDayList.map((item, idx) => ({ ...item, rank: idx + 1 }));
+    }
+  });
+
+  return merged.length;
+}
+
+async function updateWeatherAndExcursions(options = {}) {
+  const silent = !!options.silent;
+  const statusEl = document.getElementById("refresh-live-status");
+  if (!navigator.onLine) {
+    if (!silent && statusEl) statusEl.textContent = "📡 Geen internetverbinding — excursies lokaal gesynchroniseerd; live weer vereist online verbinding.";
+    refreshExcursionsData();
+    persistAll();
+    renderAll();
+    return;
+  }
+
+  if (!silent && statusEl) statusEl.textContent = "⏳ Weer en excursies bijwerken...";
+
+  let weatherUpdated = false;
+  const coords = await resolveTripCoordinates();
+  if (coords) {
+    try {
+      const fUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords.lat)}&longitude=${encodeURIComponent(coords.lng)}&current=temperature_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+      const fRes = await fetch(fUrl);
+      if (fRes.ok) {
+        const fData = await fRes.json();
+        const cur = fData?.current;
+        const daily = fData?.daily;
+        if (cur && typeof cur.temperature_2m === "number") {
+          const desc = weatherCodeToNL(cur.weather_code);
+          const tNow = Math.round(cur.temperature_2m);
+          const wNow = Math.round(cur.wind_speed_10m || 0);
+          let rangePart = "";
+          if (Array.isArray(daily?.temperature_2m_min) && Array.isArray(daily?.temperature_2m_max) && daily.temperature_2m_min.length > 0) {
+            const minT = Math.round(Math.min(...daily.temperature_2m_min.slice(0, 5).filter(n => typeof n === "number")));
+            const maxT = Math.round(Math.max(...daily.temperature_2m_max.slice(0, 5).filter(n => typeof n === "number")));
+            if (Number.isFinite(minT) && Number.isFinite(maxT)) {
+              rangePart = ` (${minT}–${maxT} °C komende dagen)`;
+            }
+          }
+          tripData.meta = tripData.meta || {};
+          tripData.meta.weather = `${tNow} °C • ${desc} • Wind ${wNow} km/u${rangePart} (${coords.label}, Open-Meteo)`;
+          weatherUpdated = true;
+        }
+      }
+    } catch (e) {}
+  }
+
+  const excCount = refreshExcursionsData();
+  tripData.meta = tripData.meta || {};
+  tripData.meta.checkedDate = new Date().toLocaleDateString("nl-NL");
+  persistAll();
+  renderAll();
+
+  const targetStatus = document.getElementById("refresh-live-status");
+  if (!silent && targetStatus) {
+    targetStatus.textContent = weatherUpdated
+      ? `✅ Weer bijgewerkt via Open-Meteo & ${excCount} excursies gesynchroniseerd (${tripData.meta.checkedDate}).`
+      : `ℹ️ ${excCount} excursies gesynchroniseerd (${tripData.meta.checkedDate}); live weer kon niet worden opgehaald.`;
+  }
+}
+
+document.getElementById("btn-refresh-live")?.addEventListener("click", () => updateWeatherAndExcursions({ silent: false }));
+
+// Automatisch verversen bij online laden (max 1x per 30 minuten per trip om onnodige calls te voorkomen)
+if (navigator.onLine) {
+  const autoKey = `csp_auto_refresh_${tripData.id || "default"}`;
+  const lastAuto = Number(sessionStorage.getItem(autoKey) || 0);
+  if (Date.now() - lastAuto > 30 * 60 * 1000) {
+    sessionStorage.setItem(autoKey, String(Date.now()));
+    updateWeatherAndExcursions({ silent: true });
+  }
+}
+
+</script>
+</body>
+</html>
