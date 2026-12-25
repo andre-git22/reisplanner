@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f4c81" />
-  <title>Reisplanner Mobiel v7.6.0 Pro</title>
+  <title>Reisplanner Mobiel v7.8.0 Pro</title>
   <style>
     :root {
       color-scheme: light;
@@ -321,9 +321,9 @@
   <div class="header-top">
     <div class="brand">
       <h1 id="trip-title">Reisplanner Mobiel</h1>
-      <p id="trip-subtitle">v7.6.0 Pro • Interesses &amp; Activiteiten-Intake • Top 5 excursies per dag</p>
+      <p id="trip-subtitle">v7.8.0 Pro • Interesses &amp; Activiteiten-Intake • Top 5 excursies per dag</p>
     </div>
-    <div class="header-badges"><span id="app-version-badge" class="version-badge" title="Huidige app-versie">v7.6.0 Pro</span><span id="net-pill" class="status-pill online"><span class="dot"></span><span id="net-text">Online</span></span></div>
+    <div class="header-badges"><span id="app-version-badge" class="version-badge" title="Huidige app-versie">v7.8.0 Pro</span><span id="net-pill" class="status-pill online"><span class="dot"></span><span id="net-text">Online</span></span></div>
   </div>
   <div class="header-controls">
     <div class="mode-switch">
@@ -1483,6 +1483,13 @@ function hashCoords(str) {
 function getStopCoords(s, idx, fallbackCenter) {
   if (typeof s.lat === "number" && typeof s.lng === "number") return [s.lat, s.lng];
   const loc = (s.location || s.name || "").toLowerCase();
+  if (window._geoCoordCache) {
+    if (window._geoCoordCache[loc]) return window._geoCoordCache[loc];
+    if (typeof cleanGeoQuery === "function") {
+      const cleanLoc = cleanGeoQuery(loc).toLowerCase();
+      if (cleanLoc && window._geoCoordCache[cleanLoc]) return window._geoCoordCache[cleanLoc];
+    }
+  }
   const known = {
     "aeropuerto de málaga": [36.6749, -4.4991],
     "paseo martiricos": [36.7305, -4.4265],
@@ -1555,7 +1562,47 @@ function getStopCoords(s, idx, fallbackCenter) {
     "estación de autobuses": [36.7112, -4.4335],
     "balcón de europa": [36.7444, -3.8755],
     "frigiliana": [36.7905, -3.8950],
-    "plaza de la constitución": [36.7205, -4.4216]
+    "plaza de la constitución": [36.7205, -4.4216],
+    "heraklion": [35.3387, 25.1442],
+    "kreta": [35.2401, 24.8093],
+    "antalya": [36.8969, 30.7133],
+    "bodrum": [37.0344, 27.4305],
+    "kusadasi": [37.8579, 27.2610],
+    "rhodos": [36.4341, 28.2176],
+    "santorini": [36.3932, 25.4615],
+    "mykonos": [37.4467, 25.3289],
+    "piraeus": [37.9422, 23.6465],
+    "athene": [37.9838, 23.7275],
+    "valletta": [35.8989, 14.5146],
+    "malta": [35.9375, 14.3754],
+    "barcelona": [41.3874, 2.1686],
+    "palma de mallorca": [39.5696, 2.6502],
+    "mallorca": [39.6953, 3.0176],
+    "valencia": [39.4699, -0.3763],
+    "alicante": [38.3452, -0.4810],
+    "cartagena": [37.6057, -0.9913],
+    "cádiz": [36.5271, -6.2886],
+    "cadiz": [36.5271, -6.2886],
+    "sevilla": [37.3891, -5.9845],
+    "lissabon": [38.7223, -9.1393],
+    "lisboa": [38.7223, -9.1393],
+    "porto": [41.1579, -8.6291],
+    "funchal": [32.6669, -16.9241],
+    "madeira": [32.7607, -16.9595],
+    "tenerife": [28.2916, -16.6291],
+    "gran canaria": [27.9202, -15.5474],
+    "lanzarote": [29.0469, -13.5900],
+    "fuerteventura": [28.3587, -14.0537],
+    "civitavecchia": [42.0924, 11.7954],
+    "rome": [41.9028, 12.4964],
+    "livorno": [43.5485, 10.3106],
+    "napels": [40.8518, 14.2681],
+    "venetië": [45.4408, 12.3155],
+    "venice": [45.4408, 12.3155],
+    "dubrovnik": [42.6507, 18.0944],
+    "kotor": [42.4247, 18.7712],
+    "corfu": [39.6243, 19.9217],
+    "katakolon": [37.6497, 21.3186]
   };
   for (const k of Object.keys(known)) {
     if (loc.includes(k)) return known[k];
@@ -1598,7 +1645,9 @@ function initActiveMap(containerId, stops, isMobile) {
   const coords = [];
   (stops || []).forEach((s, idx) => {
     const dayRef = (tripData.days || []).find(d => Array.isArray(d.stops) && d.stops.includes(s));
-    const dayFallback = dayRef ? getStopCoords({ location: dayRef.title, name: dayRef.title }, 0, [36.7190, -4.4180]) : [36.7190, -4.4180];
+    const tripTitleClean = (tripData?.meta?.title || "").replace(/—.*$/, "").replace(/cruise-plan:\s*/i, "").trim();
+    const tripFallback = tripTitleClean ? getStopCoords({ location: tripTitleClean, name: tripTitleClean }, 0, [52.3676, 4.9041]) : [52.3676, 4.9041];
+    const dayFallback = dayRef ? getStopCoords({ location: dayRef.title, name: dayRef.title }, 0, tripFallback) : tripFallback;
     const ll = getStopCoords(s, idx, dayFallback);
     coords.push(ll);
     const markerColor = idx === 0 ? "#0d9488" : (idx === stops.length - 1 ? "#b45309" : "#0f4c81");
@@ -1702,7 +1751,7 @@ function buildCruiseDiscoveryPrompt() {
   const prehotel = document.getElementById("d-prehotel").checked ? "Ja, 1 nacht pre-cruise hotel inbegrepen." : "Geen pre-cruise hotel vereist.";
   const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
 
-  return `Acteer als ervaren cruise-reisadviseur en maak daarna direct een importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.6.0 Pro.
+  return `Acteer als ervaren cruise-reisadviseur en maak daarna direct een importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.8.0 Pro.
 
 === 1. BASIS ===
 - Reistype: Cruise
@@ -1757,7 +1806,7 @@ function buildCityDiscoveryPrompt() {
   const interestsSummary = checked.length ? checked.join(", ") : "Gevarieerd programma (wandelen, natuur, musea, eten)";
   const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
 
-  return `Acteer als ervaren stedentrip-reisadviseur en maak een compleet, importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.6.0 Pro.
+  return `Acteer als ervaren stedentrip-reisadviseur en maak een compleet, importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.8.0 Pro.
 
 === 1. BASIS ===
 - Reistype: Stedentrip
@@ -1864,9 +1913,9 @@ function renderLiveArrivalInfo() {
 function renderAll() {
   tripData = normalizeTripData(tripData);
   const m = tripData.meta || {};
-  document.title = `${m.title || 'Reisplanner'} — Mobiel v7.6.0`;
+  document.title = `${m.title || 'Reisplanner'} — Mobiel v7.8.0`;
   document.getElementById("trip-title").textContent = m.title || "Reisplanner Mobiel";
-  const appVersion = "v7.6.0 Pro";
+  const appVersion = "v7.8.0 Pro";
   const badgeEl = document.getElementById("app-version-badge");
   if (badgeEl) badgeEl.textContent = appVersion;
   document.getElementById("trip-subtitle").textContent = `${appVersion} • ${m.subtitle || ""} • Gecontroleerd: ${m.checkedDate || "-"}`;
@@ -2011,7 +2060,24 @@ const PLACE_GROUPS = [
   ["st kitts", "basseterre", "brimstone"],
   ["guadeloupe", "pointe-a-pitre", "basse-terre"],
   ["trinidad", "tobago", "port of spain", "scarborough"],
-  ["malaga", "alcazaba", "gibralfaro", "picasso", "atarazanas", "caminito", "nerja", "frigiliana", "ronda", "muelle uno", "marques de larios", "paseo martiricos"]
+  ["malaga", "alcazaba", "gibralfaro", "picasso", "atarazanas", "caminito", "nerja", "frigiliana", "ronda", "muelle uno", "marques de larios", "paseo martiricos"],
+  ["heraklion", "kreta", "crete", "knossos", "chania", "rethymno"],
+  ["antalya", "alanya", "side", "perge", "aspendos", "termessos"],
+  ["bodrum", "kusadasi", "ephese", "ephesus", "marmaris"],
+  ["rhodos", "lindos", "santorini", "oia", "fira", "mykonos", "delos"],
+  ["piraeus", "athene", "athens", "akropolis", "acropolis"],
+  ["valletta", "malta", "mdina", "gozo"],
+  ["barcelona", "sagrada familia", "park guell", "montjuic"],
+  ["mallorca", "palma", "soller", "valldemossa"],
+  ["valencia", "alicante", "cartagena", "cadiz", "sevilla"],
+  ["lissabon", "lisboa", "belem", "sintra", "porto"],
+  ["madeira", "funchal", "camara de lobos", "cabo girao"],
+  ["tenerife", "santa cruz", "la laguna", "teide"],
+  ["gran canaria", "las palmas", "maspalomas"],
+  ["lanzarote", "arrecife", "timanfaya"],
+  ["fuerteventura", "puerto del rosario", "corralejo"],
+  ["civitavecchia", "rome", "roma", "livorno", "florence", "firenze", "pisa", "napels", "napoli", "pompeii"],
+  ["venetie", "venice", "dubrovnik", "kotor", "corfu", "katakolon", "olympia"]
 ];
 
 function getLocationGroupsForText(normText) {
@@ -2080,6 +2146,20 @@ function excursionMatchesDay(exc, dayObj) {
     if (dayGroups.length === 0) return false;
     const sharesGroup = excGroups.some(eg => dayGroups.some(dg => dg === eg));
     if (!sharesGroup) return false;
+  }
+
+  // Controleer of de excursie een plaats/haven noemt die op een ANDERE dag van deze trip hoort
+  if (Array.isArray(tripData?.days) && tripData.days.length > 1) {
+    const otherDaysGroups = new Set();
+    tripData.days.forEach(od => {
+      if (od === dayObj || String(od?.day) === String(dayObj?.day)) return;
+      const odText = `${od?.title || ""} ${od?.summary || ""} ${(od?.stops || []).map(st => `${st?.name || ""} ${st?.location || ""}`).join(" ")}`;
+      getLocationGroupsForText(odText).forEach(g => otherDaysGroups.add(g));
+    });
+    const allExcGroups = getLocationGroupsForText(`${exc.title || ""} ${excText}`);
+    const matchesCurrentDay = allExcGroups.some(eg => dayGroups.some(dg => dg === eg));
+    const matchesOtherDay = allExcGroups.some(eg => otherDaysGroups.has(eg));
+    if (matchesOtherDay && !matchesCurrentDay) return false;
   }
 
   return true;
@@ -2524,16 +2604,20 @@ document.getElementById("btn-create-trip").addEventListener("click", () => {
       distance: "", cost: "€ 0,00", summary: "Vul aan via 4-Staps Intake of JSON.", planB: "", stops: []
     }))
   };
-  selectedDay = "all"; persistAll(); renderAll();
-  document.getElementById("trip-status").textContent = `✅ Nieuwe trip "${title}" aangemaakt!`;
+  window._geoCoordCache = {};
+  selectedDay = "all"; persistAll(); cleanupMaps(); renderAll();
+  if (typeof geocodeAndRefreshActiveMaps === "function") geocodeAndRefreshActiveMaps();
+  document.getElementById("trip-status").textContent = `✅ Nieuwe trip "${title}" aangemaakt & kaart bijgewerkt!`;
 });
 
 document.getElementById("btn-apply-patch").addEventListener("click", () => {
   try {
     const patch = JSON.parse(document.getElementById("patch-input").value);
     tripData = normalizeTripData(deepMerge(cloneData(tripData), patch));
-    persistAll(); renderAll();
-    document.getElementById("patch-status").textContent = "✅ Delta-patch toegepast en opgeslagen!";
+    window._geoCoordCache = {};
+    persistAll(); cleanupMaps(); renderAll();
+    if (typeof geocodeAndRefreshActiveMaps === "function") geocodeAndRefreshActiveMaps();
+    document.getElementById("patch-status").textContent = "✅ Delta-patch toegepast, opgeslagen & kaart bijgewerkt!";
   } catch (err) { document.getElementById("patch-status").textContent = `❌ Fout: ${err.message}`; }
 });
 
@@ -2562,8 +2646,9 @@ document.getElementById("btn-apply-json").addEventListener("click", () => {
   try {
     const parsed = JSON.parse(document.getElementById("json-editor").value);
     parsed.id = parsed.id || tripData.id || `trip-${Date.now()}`;
-    tripData = normalizeTripData(parsed); selectedDay = "all"; persistAll(); renderAll();
-    document.getElementById("json-status").textContent = "✅ JSON toegepast en opgeslagen.";
+    tripData = normalizeTripData(parsed); selectedDay = "all"; window._geoCoordCache = {}; persistAll(); cleanupMaps(); renderAll();
+    if (typeof geocodeAndRefreshActiveMaps === "function") geocodeAndRefreshActiveMaps();
+    document.getElementById("json-status").textContent = "✅ JSON toegepast, opgeslagen & kaart bijgewerkt.";
   } catch (err) { document.getElementById("json-status").textContent = `❌ JSON-fout: ${err.message}`; }
 });
 document.getElementById("btn-reset-city").addEventListener("click", () => { tripData = cloneData(CITY_DEMO_DATA); selectedDay = "all"; persistAll(); renderAll(); });
@@ -2599,7 +2684,7 @@ document.addEventListener("change", (e) => {
 updateNetworkStatus();
 renderAll();
 
-// === v7.6.0 BUGFIX: Bidirectionele synchronisatie Reisduur <-> Begin- & Einddatum in Intake ===
+// === v7.8.0 BUGFIX: Bidirectionele synchronisatie Reisduur <-> Begin- & Einddatum in Intake ===
 (function setupIntakeDateDurationSync() {
   const durEl = document.getElementById("d-duration");
   const perEl = document.getElementById("d-period");
@@ -2709,7 +2794,7 @@ renderAll();
   }
 })();
 
-// === v7.6.0 ENHANCEMENT: Weer- & excursies-update (automatisch bij online laden + handmatige Refresh-knop) ===
+// === v7.8.0 ENHANCEMENT: Weer- & excursies-update (automatisch bij online laden + handmatige Refresh-knop) ===
 function weatherCodeToNL(code) {
   const c = Number(code);
   if (c === 0) return "Helder / zonnig";
@@ -2789,7 +2874,8 @@ function refreshExcursionsData() {
       const k = String(cand.title || "").trim().toLowerCase();
       if (!daySeen.has(k)) {
         daySeen.add(k);
-        currentDayList.push({ ...cloneData(cand), rank: currentDayList.length + 1 });
+        const locLabel = getExcursionLocationLabel(cand, d);
+        currentDayList.push({ ...cloneData(cand), ...(locLabel ? { location: cand.location || locLabel } : {}), rank: currentDayList.length + 1 });
       }
     }
     if (currentDayList.length > 0) {
@@ -2867,6 +2953,121 @@ if (navigator.onLine) {
     sessionStorage.setItem(autoKey, String(Date.now()));
     updateWeatherAndExcursions({ silent: true });
   }
+}
+
+
+// === v7.8.0 FIX: Robuuste locatie-resolutie, opschoning & kaart-verversing (ook na verversen) ===
+window._geoCoordCache = window._geoCoordCache || {};
+window._geoFailedCache = window._geoFailedCache || {};
+
+function cleanGeoQuery(raw) {
+  return String(raw || "")
+    .replace(/^dag\s*\d+\s*[-–—:]\s*/i, "")
+    .replace(/\s*[→\->]+\s*.*$/, "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(centrum|haven|boulevard|station|terminal|wijk|route|wandeling|excursie|dagtrip)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function geocodeSingleQuery(rawQuery, contextHint = "") {
+  const cleaned = cleanGeoQuery(rawQuery);
+  const candidates = Array.from(new Set([
+    cleaned,
+    contextHint && cleaned && !cleaned.toLowerCase().includes(contextHint.toLowerCase())
+      ? `${cleaned}, ${contextHint}`
+      : "",
+    String(rawQuery || "").trim()
+  ].filter(Boolean)));
+
+  for (const q of candidates) {
+    const key = q.toLowerCase();
+    if (Array.isArray(window._geoCoordCache[key])) return window._geoCoordCache[key];
+    if (window._geoFailedCache[key]) continue;
+
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=3&language=nl&format=json`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const results = Array.isArray(data?.results) ? data.results : [];
+        if (results.length > 0) {
+          const hit = results[0];
+          if (typeof hit.latitude === "number" && typeof hit.longitude === "number") {
+            const coords = [hit.latitude, hit.longitude];
+            window._geoCoordCache[key] = coords;
+            if (cleaned) window._geoCoordCache[cleaned.toLowerCase()] = coords;
+            return coords;
+          }
+        }
+      }
+      window._geoFailedCache[key] = true;
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function geocodeAndRefreshActiveMaps(forceRefresh = false) {
+  if (!navigator.onLine) return;
+  if (forceRefresh) {
+    window._geoCoordCache = {};
+    window._geoFailedCache = {};
+  }
+
+  const tripTitleClean = cleanGeoQuery((tripData?.meta?.title || "").replace(/—.*$/, "").replace(/cruise-plan:\s*/i, ""));
+  const targets = [];
+  if (tripTitleClean) targets.push({ q: tripTitleClean, hint: "" });
+
+  (tripData?.days || []).forEach(d => {
+    if (d?.title) targets.push({ q: d.title, hint: tripTitleClean });
+    (d?.stops || []).forEach(st => {
+      const q = st?.location || st?.name;
+      if (q) targets.push({ q, hint: tripTitleClean });
+    });
+    (d?.excursionsComparison || []).forEach(exc => {
+      (exc?.diyDetail?.routeStops || []).forEach(rs => {
+        const q = rs?.location || rs?.name;
+        if (q) targets.push({ q, hint: d?.title || tripTitleClean });
+      });
+    });
+  });
+
+  (tripData?.excursionsComparison || []).forEach(exc => {
+    (exc?.diyDetail?.routeStops || []).forEach(rs => {
+      const q = rs?.location || rs?.name;
+      if (q) targets.push({ q, hint: tripTitleClean });
+    });
+  });
+
+  const seenKeys = new Set();
+  const uniqueTargets = [];
+  for (const item of targets) {
+    const k = `${item.q.toLowerCase()}|${item.hint.toLowerCase()}`;
+    if (!item.q.trim() || seenKeys.has(k)) continue;
+    seenKeys.add(k);
+    uniqueTargets.push(item);
+    if (uniqueTargets.length >= 24) break;
+  }
+
+  let anyNew = false;
+  for (const t of uniqueTargets) {
+    const coords = await geocodeSingleQuery(t.q, t.hint);
+    if (coords) anyNew = true;
+  }
+
+  if (anyNew || forceRefresh) {
+    cleanupMaps();
+    if (typeof initVisibleActiveMaps === "function") initVisibleActiveMaps();
+    if (typeof initVisibleExcursionMaps === "function") initVisibleExcursionMaps();
+  }
+}
+
+document.getElementById("btn-refresh-live")?.addEventListener("click", () => {
+  setTimeout(() => geocodeAndRefreshActiveMaps(true), 250);
+}, true);
+
+if (navigator.onLine) {
+  setTimeout(() => geocodeAndRefreshActiveMaps(false), 150);
 }
 
 </script>
