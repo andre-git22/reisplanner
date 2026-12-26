@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f4c81" />
-  <title>Reisplanner Mobiel v7.8.0 Pro</title>
+  <title>Reisplanner Mobiel v8.0.0 Pro</title>
   <style>
     :root {
       color-scheme: light;
@@ -321,9 +321,9 @@
   <div class="header-top">
     <div class="brand">
       <h1 id="trip-title">Reisplanner Mobiel</h1>
-      <p id="trip-subtitle">v7.8.0 Pro • Interesses &amp; Activiteiten-Intake • Top 5 excursies per dag</p>
+      <p id="trip-subtitle">v8.0.0 Pro • Interesses &amp; Activiteiten-Intake • Top 5 excursies per dag</p>
     </div>
-    <div class="header-badges"><span id="app-version-badge" class="version-badge" title="Huidige app-versie">v7.8.0 Pro</span><span id="net-pill" class="status-pill online"><span class="dot"></span><span id="net-text">Online</span></span></div>
+    <div class="header-badges"><span id="app-version-badge" class="version-badge" title="Huidige app-versie">v8.0.0 Pro</span><span id="net-pill" class="status-pill online"><span class="dot"></span><span id="net-text">Online</span></span></div>
   </div>
   <div class="header-controls">
     <div class="mode-switch">
@@ -697,6 +697,15 @@
     </div>
 
     <div id="sub-json" class="sub-panel">
+      <div class="card" style="background:rgba(14,165,233,0.06); border:1px solid rgba(14,165,233,0.28);">
+        <h2 style="margin-bottom:6px;">🧭 Welke route kies je?</h2>
+        <ul style="margin:0; padding-left:18px; font-size:0.78rem; color:var(--text); line-height:1.45;">
+          <li><strong>Nieuwe of volledige AI-trip plakken:</strong> ga naar <strong>Stap 3 (Volledige JSON)</strong> — eerst leegmaken, dan plakken en toepassen.</li>
+          <li><strong>Alleen enkele velden aanpassen</strong> (bijv. datum, weer of interesses): gebruik <strong>Stap 1 (Snelle Delta-patch)</strong>.</li>
+          <li><strong>Een .json-bestand laden of back-up maken:</strong> gebruik <strong>Stap 2 (Bestanden &amp; Back-up)</strong>.</li>
+        </ul>
+      </div>
+
       <div class="card">
         <h2><span class="step-badge">1</span> Snelle Delta-patch (wijzigingen toepassen)</h2>
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
@@ -730,10 +739,14 @@
       <div class="card">
         <h2><span class="step-badge">3</span> Volledige JSON (Geavanceerd)</h2>
         <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
-          Bekijk of bewerk het volledige databestand van de actieve reis.
+          Bekijk of vervang het volledige databestand van de actieve reis. <strong>Tip:</strong> maak dit veld eerst helemaal leeg voordat je nieuwe volledige JSON plakt, zodat er geen oude regels achterblijven.
         </p>
-        <textarea id="json-editor" class="code-box" style="min-height:200px;"></textarea>
-        <button type="button" id="btn-apply-json" class="btn btn-accent" style="margin-top:8px;">✅ Pas JSON toe &amp; bewaar</button>
+        <textarea id="json-editor" class="code-box" style="min-height:200px;" placeholder="Plak hier je volledige JSON-object voor de reis..."></textarea>
+        <div class="btn-row" style="margin-top:8px; margin-bottom:0;">
+          <button type="button" id="btn-apply-json" class="btn btn-accent">✅ Pas JSON toe &amp; bewaar</button>
+          <button type="button" id="btn-clear-json" class="btn">🧹 Leegmaken voor plakken</button>
+        </div>
+        <div id="json-editor-status" class="status-msg"></div>
       </div>
     </div>
   </section>
@@ -1751,7 +1764,7 @@ function buildCruiseDiscoveryPrompt() {
   const prehotel = document.getElementById("d-prehotel").checked ? "Ja, 1 nacht pre-cruise hotel inbegrepen." : "Geen pre-cruise hotel vereist.";
   const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
 
-  return `Acteer als ervaren cruise-reisadviseur en maak daarna direct een importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.8.0 Pro.
+  return `Acteer als ervaren cruise-reisadviseur en maak daarna direct een importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v8.0.0 Pro.
 
 === 1. BASIS ===
 - Reistype: Cruise
@@ -1806,7 +1819,7 @@ function buildCityDiscoveryPrompt() {
   const interestsSummary = checked.length ? checked.join(", ") : "Gevarieerd programma (wandelen, natuur, musea, eten)";
   const planb = document.getElementById("d-planb").checked ? "Ja, geef per dag een Plan B bij regen/slecht weer." : "Optioneel.";
 
-  return `Acteer als ervaren stedentrip-reisadviseur en maak een compleet, importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v7.8.0 Pro.
+  return `Acteer als ervaren stedentrip-reisadviseur en maak een compleet, importeerbaar JSON-reisbestand voor de Cruise & Stedentrip Planner v8.0.0 Pro.
 
 === 1. BASIS ===
 - Reistype: Stedentrip
@@ -1913,9 +1926,9 @@ function renderLiveArrivalInfo() {
 function renderAll() {
   tripData = normalizeTripData(tripData);
   const m = tripData.meta || {};
-  document.title = `${m.title || 'Reisplanner'} — Mobiel v7.8.0`;
+  document.title = `${m.title || 'Reisplanner'} — Mobiel v8.0.0`;
   document.getElementById("trip-title").textContent = m.title || "Reisplanner Mobiel";
-  const appVersion = "v7.8.0 Pro";
+  const appVersion = "v8.0.0 Pro";
   const badgeEl = document.getElementById("app-version-badge");
   if (badgeEl) badgeEl.textContent = appVersion;
   document.getElementById("trip-subtitle").textContent = `${appVersion} • ${m.subtitle || ""} • Gecontroleerd: ${m.checkedDate || "-"}`;
@@ -2642,14 +2655,38 @@ document.getElementById("json-file-input").addEventListener("change", e => {
   };
   r.readAsText(f);
 });
+const clearJsonBtn = document.getElementById("btn-clear-json");
+if (clearJsonBtn) {
+  clearJsonBtn.addEventListener("click", () => {
+    const ed = document.getElementById("json-editor");
+    ed.value = "";
+    ed.focus();
+    const msg = "🧹 Veld leeggemaakt — je kunt nu de nieuwe volledige JSON plakken.";
+    document.getElementById("json-editor-status").textContent = msg;
+    document.getElementById("json-status").textContent = msg;
+  });
+}
 document.getElementById("btn-apply-json").addEventListener("click", () => {
   try {
-    const parsed = JSON.parse(document.getElementById("json-editor").value);
+    const raw = document.getElementById("json-editor").value.trim();
+    if (!raw) throw new Error("Het JSON-veld is leeg. Plak eerst geldige JSON.");
+    const parsed = JSON.parse(raw);
     parsed.id = parsed.id || tripData.id || `trip-${Date.now()}`;
     tripData = normalizeTripData(parsed); selectedDay = "all"; window._geoCoordCache = {}; persistAll(); cleanupMaps(); renderAll();
     if (typeof geocodeAndRefreshActiveMaps === "function") geocodeAndRefreshActiveMaps();
-    document.getElementById("json-status").textContent = "✅ JSON toegepast, opgeslagen & kaart bijgewerkt.";
-  } catch (err) { document.getElementById("json-status").textContent = `❌ JSON-fout: ${err.message}`; }
+    const title = (tripData.meta && tripData.meta.title) ? tripData.meta.title : "Actieve reis";
+    const dayCount = Array.isArray(tripData.days) ? tripData.days.length : 0;
+    const stopCount = (tripData.meta && tripData.meta.stats && tripData.meta.stats.stops)
+      ? tripData.meta.stats.stops
+      : (Array.isArray(tripData.days) ? tripData.days.reduce((acc, d) => acc + (Array.isArray(d.schedule) ? d.schedule.length : (Array.isArray(d.stops) ? d.stops.length : 0)), 0) : 0);
+    const msg = `✅ "${title}" opgeslagen (${dayCount} dagen, ${stopCount} stops) & kaart bijgewerkt.`;
+    document.getElementById("json-status").textContent = msg;
+    document.getElementById("json-editor-status").textContent = msg;
+  } catch (err) {
+    const errMsg = `❌ JSON-fout: ${err.message}`;
+    document.getElementById("json-status").textContent = errMsg;
+    document.getElementById("json-editor-status").textContent = errMsg;
+  }
 });
 document.getElementById("btn-reset-city").addEventListener("click", () => { tripData = cloneData(CITY_DEMO_DATA); selectedDay = "all"; persistAll(); renderAll(); });
 document.getElementById("btn-reset-cruise").addEventListener("click", () => { tripData = cloneData(CRUISE_DEMO_DATA); selectedDay = "all"; persistAll(); renderAll(); });
@@ -2684,7 +2721,7 @@ document.addEventListener("change", (e) => {
 updateNetworkStatus();
 renderAll();
 
-// === v7.8.0 BUGFIX: Bidirectionele synchronisatie Reisduur <-> Begin- & Einddatum in Intake ===
+// === v8.0.0 BUGFIX: Bidirectionele synchronisatie Reisduur <-> Begin- & Einddatum in Intake ===
 (function setupIntakeDateDurationSync() {
   const durEl = document.getElementById("d-duration");
   const perEl = document.getElementById("d-period");
@@ -2794,7 +2831,7 @@ renderAll();
   }
 })();
 
-// === v7.8.0 ENHANCEMENT: Weer- & excursies-update (automatisch bij online laden + handmatige Refresh-knop) ===
+// === v8.0.0 ENHANCEMENT: Weer- & excursies-update (automatisch bij online laden + handmatige Refresh-knop) ===
 function weatherCodeToNL(code) {
   const c = Number(code);
   if (c === 0) return "Helder / zonnig";
@@ -2956,7 +2993,7 @@ if (navigator.onLine) {
 }
 
 
-// === v7.8.0 FIX: Robuuste locatie-resolutie, opschoning & kaart-verversing (ook na verversen) ===
+// === v8.0.0 FIX: Robuuste locatie-resolutie, opschoning & kaart-verversing (ook na verversen) ===
 window._geoCoordCache = window._geoCoordCache || {};
 window._geoFailedCache = window._geoFailedCache || {};
 
